@@ -1,0 +1,30 @@
+name: mobile
+description: "Animal Farm — Smart Farming Platform"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  provider: ^6.1.5+1
+  http: ^1.6.0
+  shared_preferences: ^2.5.5
+  flutter_dotenv: ^5.2.1
+  intl: ^0.19.0
+  cached_network_image: ^3.3.1
+  flutter_rating_bar: ^4.0.1
+  url_launcher: ^6.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - .env
