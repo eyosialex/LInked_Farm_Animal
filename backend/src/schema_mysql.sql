@@ -192,10 +192,11 @@ CREATE TABLE IF NOT EXISTS advisor_bookings (
   id                  INT AUTO_INCREMENT PRIMARY KEY,
   farmer_id           INT          NOT NULL,
   advisor_id          INT          NOT NULL,
-  booking_type        VARCHAR(30)  NOT NULL,
-  status              VARCHAR(30)  NOT NULL DEFAULT 'pending',
-  animal_id           INT,
-  issue_description   TEXT,
+  booking_type         VARCHAR(30)  NOT NULL,
+  status               VARCHAR(30)  NOT NULL DEFAULT 'pending',
+  animal_id            INT,
+  animal_access_status VARCHAR(20)  NOT NULL DEFAULT 'none',
+  issue_description    TEXT,
   farm_location       VARCHAR(255),
   latitude            DECIMAL(9,6),
   longitude           DECIMAL(9,6),
@@ -234,6 +235,17 @@ CREATE TABLE IF NOT EXISTS advisor_reviews (
   is_moderated TINYINT(1) NOT NULL DEFAULT 0,
   created_at   DATETIME   NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE KEY uq_review (booking_id, farmer_id),
+  FOREIGN KEY (booking_id) REFERENCES advisor_bookings(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS booking_messages (
+  id            INT AUTO_INCREMENT PRIMARY KEY,
+  booking_id    INT         NOT NULL,
+  sender_id     INT         NOT NULL,
+  sender_role   VARCHAR(20) NOT NULL,
+  message       TEXT        NOT NULL,
+  animal_status VARCHAR(50),
+  created_at    DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (booking_id) REFERENCES advisor_bookings(id) ON DELETE CASCADE
 );
 

@@ -1,14 +1,17 @@
-const db = require('../db');
+const { prisma, toDate, toNum } = require('../db');
 
 const getFarmerId = async (userId) => {
-  const r = await db.query('SELECT id FROM farmers WHERE user_id = ?', [userId]);
-  if (!r.rows[0]) throw new Error('Farmer profile not found.');
-  return r.rows[0].id;
+  const f = await prisma.farmer.findUnique({ where: { user_id: userId }, select: { id: true } });
+  if (!f) throw new Error('Farmer profile not found.');
+  return f.id;
 };
 
 const ownsAnimal = async (animalId, farmerId) => {
-  const r = await db.query('SELECT id FROM animals WHERE id = ? AND farmer_id = ?', [animalId, farmerId]);
-  return !!r.rows[0];
+  const a = await prisma.animal.findFirst({
+    where: { id: Number(animalId), farmer_id: farmerId },
+    select: { id: true },
+  });
+  return !!a;
 };
 
 // ── Animals ──────────────────────────────────────────────────
@@ -16,14 +19,18 @@ const ownsAnimal = async (animalId, farmerId) => {
 exports.getAnimals = async (req, res) => {
   try {
     const fid = await getFarmerId(req.user.id);
-    let sql = 'SELECT a.*, f.name AS farm_name FROM animals a JOIN farms f ON f.id = a.farm_id WHERE a.farmer_id = ?';
-    const vals = [fid];
-    if (req.query.farm_id) { sql += ' AND a.farm_id = ?'; vals.push(req.query.farm_id); }
-    if (req.query.species)  { sql += ' AND a.species = ?'; vals.push(req.query.species); }
-    if (req.query.status)   { sql += ' AND a.status = ?';  vals.push(req.query.status); }
-    sql += ' ORDER BY a.created_at DESC';
-    const r = await db.query(sql, vals);
-    res.json({ animals: r.rows });
+    const where = { farmer_id: fid };
+    if (req.query.farm_id) where.farm_id = Number(req.query.farm_id);
+    if (req.query.species) where.species = String(req.query.species);
+    if (req.query.status)  where.status  = String(req.query.status);
+
+    const rows = await prisma.animal.findMany({
+      where,
+      include: { farm: { select: { name: true } } },
+      orderBy: { created_at: 'desc' },
+    });
+    const animals = rows.map(({ farm, ...rest }) => ({ ...rest, farm_name: farm?.name ?? null }));
+    res.json({ animals });
   } catch (e) { console.error(e); res.status(500).json({ error: e.message }); }
 };
 
@@ -32,47 +39,78 @@ exports.createAnimal = async (req, res) => {
   if (!farm_id || !species) return res.status(400).json({ error: 'farm_id and species are required.' });
   try {
     const fid = await getFarmerId(req.user.id);
-    const fc  = await db.query('SELECT id FROM farms WHERE id = ? AND farmer_id = ?', [farm_id, fid]);
-    if (!fc.rows[0]) return res.status(403).json({ error: 'Farm not found or not authorized.' });
-    const ins = await db.query(
-      'INSERT INTO animals (farm_id, farmer_id, name, tag_id, species, breed, sex, birth_date, weight_kg, status, notes) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
-      [farm_id, fid, name||null, tag_id||null, species, breed||null, sex||null, birth_date||null, weight_kg||null, status||'active', notes||null]
-    );
-    const r = await db.query('SELECT * FROM animals WHERE id = ?', [ins.insertId]);
-    res.status(201).json({ animal: r.rows[0] });
+    const farm = await prisma.farm.findFirst({
+      where: { id: Number(farm_id), farmer_id: fid },
+      select: { id: true },
+    });
+    if (!farm) return res.status(403).json({ error: 'Farm not found or not authorized.' });
+
+    const animal = await prisma.animal.create({
+      data: {
+        farm_id: Number(farm_id),
+        farmer_id: fid,
+        name: name || null,
+        tag_id: tag_id || null,
+        species,
+        breed: breed || null,
+        sex: sex || null,
+        birth_date: toDate(birth_date),
+        weight_kg: toNum(weight_kg),
+        status: status || 'active',
+        notes: notes || null,
+      },
+    });
+    res.status(201).json({ animal });
   } catch (e) { console.error(e); res.status(500).json({ error: 'Internal server error.' }); }
 };
 
 exports.getAnimal = async (req, res) => {
   try {
     const fid = await getFarmerId(req.user.id);
-    const r   = await db.query('SELECT a.*, f.name AS farm_name FROM animals a JOIN farms f ON f.id = a.farm_id WHERE a.id = ? AND a.farmer_id = ?', [req.params.id, fid]);
-    if (!r.rows[0]) return res.status(404).json({ error: 'Animal not found.' });
-    res.json({ animal: r.rows[0] });
+    const row = await prisma.animal.findFirst({
+      where: { id: Number(req.params.id), farmer_id: fid },
+      include: { farm: { select: { name: true } } },
+    });
+    if (!row) return res.status(404).json({ error: 'Animal not found.' });
+    const { farm, ...rest } = row;
+    res.json({ animal: { ...rest, farm_name: farm?.name ?? null } });
   } catch (e) { console.error(e); res.status(500).json({ error: e.message }); }
 };
 
 exports.updateAnimal = async (req, res) => {
-  const allowed = ['name','tag_id','species','breed','sex','birth_date','weight_kg','status','notes'];
-  const fields = []; const values = [];
-  for (const k of allowed) { if (req.body[k] !== undefined) { fields.push(`${k} = ?`); values.push(req.body[k]); } }
-  if (!fields.length) return res.status(400).json({ error: 'No fields.' });
-  fields.push('updated_at = NOW()');
+  const data = {};
+  if (req.body.name !== undefined)       data.name       = req.body.name;
+  if (req.body.tag_id !== undefined)     data.tag_id     = req.body.tag_id;
+  if (req.body.species !== undefined)    data.species    = req.body.species;
+  if (req.body.breed !== undefined)      data.breed      = req.body.breed;
+  if (req.body.sex !== undefined)        data.sex        = req.body.sex;
+  if (req.body.birth_date !== undefined) data.birth_date = toDate(req.body.birth_date);
+  if (req.body.weight_kg !== undefined)  data.weight_kg  = toNum(req.body.weight_kg);
+  if (req.body.status !== undefined)     data.status     = req.body.status;
+  if (req.body.notes !== undefined)      data.notes      = req.body.notes;
+  if (!Object.keys(data).length) return res.status(400).json({ error: 'No fields.' });
+
   try {
     const fid = await getFarmerId(req.user.id);
-    values.push(req.params.id, fid);
-    await db.query(`UPDATE animals SET ${fields.join(', ')} WHERE id = ? AND farmer_id = ?`, values);
-    const r = await db.query('SELECT * FROM animals WHERE id = ?', [req.params.id]);
-    if (!r.rows[0]) return res.status(404).json({ error: 'Animal not found.' });
-    res.json({ animal: r.rows[0] });
+    const existing = await prisma.animal.findFirst({
+      where: { id: Number(req.params.id), farmer_id: fid },
+    });
+    if (!existing) return res.status(404).json({ error: 'Animal not found.' });
+    const animal = await prisma.animal.update({
+      where: { id: existing.id },
+      data,
+    });
+    res.json({ animal });
   } catch (e) { console.error(e); res.status(500).json({ error: e.message }); }
 };
 
 exports.deleteAnimal = async (req, res) => {
   try {
     const fid = await getFarmerId(req.user.id);
-    const r   = await db.query('DELETE FROM animals WHERE id = ? AND farmer_id = ?', [req.params.id, fid]);
-    if (r.rowCount === 0) return res.status(404).json({ error: 'Animal not found.' });
+    const r = await prisma.animal.deleteMany({
+      where: { id: Number(req.params.id), farmer_id: fid },
+    });
+    if (r.count === 0) return res.status(404).json({ error: 'Animal not found.' });
     res.json({ message: 'Animal deleted.' });
   } catch (e) { console.error(e); res.status(500).json({ error: e.message }); }
 };
@@ -83,8 +121,11 @@ exports.getHealthRecords = async (req, res) => {
   try {
     const fid = await getFarmerId(req.user.id);
     if (!(await ownsAnimal(req.params.id, fid))) return res.status(404).json({ error: 'Animal not found.' });
-    const r = await db.query('SELECT * FROM animal_health_records WHERE animal_id = ? ORDER BY record_date DESC', [req.params.id]);
-    res.json({ records: r.rows });
+    const records = await prisma.animalHealthRecord.findMany({
+      where: { animal_id: Number(req.params.id) },
+      orderBy: { record_date: 'desc' },
+    });
+    res.json({ records });
   } catch (e) { console.error(e); res.status(500).json({ error: e.message }); }
 };
 
@@ -94,12 +135,23 @@ exports.createHealthRecord = async (req, res) => {
   try {
     const fid = await getFarmerId(req.user.id);
     if (!(await ownsAnimal(req.params.id, fid))) return res.status(404).json({ error: 'Animal not found.' });
-    const ins = await db.query(
-      'INSERT INTO animal_health_records (animal_id, record_type, description, diagnosis, treatment, medication, dosage, administered_by, record_date, next_due_date, notes, created_by) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
-      [req.params.id, record_type, description, diagnosis||null, treatment||null, medication||null, dosage||null, administered_by||null, record_date||new Date().toISOString().split('T')[0], next_due_date||null, notes||null, req.user.id]
-    );
-    const r = await db.query('SELECT * FROM animal_health_records WHERE id = ?', [ins.insertId]);
-    res.status(201).json({ record: r.rows[0] });
+    const record = await prisma.animalHealthRecord.create({
+      data: {
+        animal_id: Number(req.params.id),
+        record_type,
+        description,
+        diagnosis: diagnosis || null,
+        treatment: treatment || null,
+        medication: medication || null,
+        dosage: dosage || null,
+        administered_by: administered_by || null,
+        record_date: toDate(record_date) || new Date(),
+        next_due_date: toDate(next_due_date),
+        notes: notes || null,
+        created_by: req.user.id,
+      },
+    });
+    res.status(201).json({ record });
   } catch (e) { console.error(e); res.status(500).json({ error: 'Internal server error.' }); }
 };
 
@@ -109,8 +161,11 @@ exports.getFeedRecords = async (req, res) => {
   try {
     const fid = await getFarmerId(req.user.id);
     if (!(await ownsAnimal(req.params.id, fid))) return res.status(404).json({ error: 'Animal not found.' });
-    const r = await db.query('SELECT * FROM animal_feed_records WHERE animal_id = ? ORDER BY feed_date DESC', [req.params.id]);
-    res.json({ records: r.rows });
+    const records = await prisma.animalFeedRecord.findMany({
+      where: { animal_id: Number(req.params.id) },
+      orderBy: { feed_date: 'desc' },
+    });
+    res.json({ records });
   } catch (e) { console.error(e); res.status(500).json({ error: e.message }); }
 };
 
@@ -120,12 +175,18 @@ exports.createFeedRecord = async (req, res) => {
   try {
     const fid = await getFarmerId(req.user.id);
     if (!(await ownsAnimal(req.params.id, fid))) return res.status(404).json({ error: 'Animal not found.' });
-    const ins = await db.query(
-      'INSERT INTO animal_feed_records (animal_id, feed_type, quantity_kg, frequency, feed_date, notes, created_by) VALUES (?,?,?,?,?,?,?)',
-      [req.params.id, feed_type, quantity_kg||null, frequency||null, feed_date||new Date().toISOString().split('T')[0], notes||null, req.user.id]
-    );
-    const r = await db.query('SELECT * FROM animal_feed_records WHERE id = ?', [ins.insertId]);
-    res.status(201).json({ record: r.rows[0] });
+    const record = await prisma.animalFeedRecord.create({
+      data: {
+        animal_id: Number(req.params.id),
+        feed_type,
+        quantity_kg: toNum(quantity_kg),
+        frequency: frequency || null,
+        feed_date: toDate(feed_date) || new Date(),
+        notes: notes || null,
+        created_by: req.user.id,
+      },
+    });
+    res.status(201).json({ record });
   } catch (e) { console.error(e); res.status(500).json({ error: 'Internal server error.' }); }
 };
 
@@ -135,8 +196,11 @@ exports.getBreedingRecords = async (req, res) => {
   try {
     const fid = await getFarmerId(req.user.id);
     if (!(await ownsAnimal(req.params.id, fid))) return res.status(404).json({ error: 'Animal not found.' });
-    const r = await db.query('SELECT * FROM animal_breeding_records WHERE animal_id = ? ORDER BY breeding_date DESC', [req.params.id]);
-    res.json({ records: r.rows });
+    const records = await prisma.animalBreedingRecord.findMany({
+      where: { animal_id: Number(req.params.id) },
+      orderBy: { breeding_date: 'desc' },
+    });
+    res.json({ records });
   } catch (e) { console.error(e); res.status(500).json({ error: e.message }); }
 };
 
@@ -146,11 +210,20 @@ exports.createBreedingRecord = async (req, res) => {
   try {
     const fid = await getFarmerId(req.user.id);
     if (!(await ownsAnimal(req.params.id, fid))) return res.status(404).json({ error: 'Animal not found.' });
-    const ins = await db.query(
-      'INSERT INTO animal_breeding_records (animal_id, sire_id, breeding_date, method, expected_birth, actual_birth, offspring_count, outcome, notes, created_by) VALUES (?,?,?,?,?,?,?,?,?,?)',
-      [req.params.id, sire_id||null, breeding_date, method||null, expected_birth||null, actual_birth||null, offspring_count||null, outcome||'pending', notes||null, req.user.id]
-    );
-    const r = await db.query('SELECT * FROM animal_breeding_records WHERE id = ?', [ins.insertId]);
-    res.status(201).json({ record: r.rows[0] });
+    const record = await prisma.animalBreedingRecord.create({
+      data: {
+        animal_id: Number(req.params.id),
+        sire_id: sire_id ? Number(sire_id) : null,
+        breeding_date: toDate(breeding_date),
+        method: method || null,
+        expected_birth: toDate(expected_birth),
+        actual_birth: toDate(actual_birth),
+        offspring_count: offspring_count ? Number(offspring_count) : null,
+        outcome: outcome || 'pending',
+        notes: notes || null,
+        created_by: req.user.id,
+      },
+    });
+    res.status(201).json({ record });
   } catch (e) { console.error(e); res.status(500).json({ error: 'Internal server error.' }); }
 };

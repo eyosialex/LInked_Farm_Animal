@@ -1,42 +1,61 @@
-const db = require('../db');
+const { prisma } = require('../db');
 
 exports.getNotifications = async (req, res) => {
   try {
-    let sql = 'SELECT * FROM notifications WHERE user_id = ?';
-    if (req.query.unread_only === 'true') sql += ' AND is_read = 0';
-    sql += ' ORDER BY created_at DESC LIMIT 50';
-    const r    = await db.query(sql, [req.user.id]);
-    const uc   = await db.query('SELECT COUNT(*) AS cnt FROM notifications WHERE user_id = ? AND is_read = 0', [req.user.id]);
-    res.json({ notifications: r.rows, unread_count: parseInt(uc.rows[0].cnt, 10) });
+    const where = { user_id: req.user.id };
+    if (req.query.unread_only === 'true') where.is_read = false;
+
+    const [notifications, unread_count] = await Promise.all([
+      prisma.notification.findMany({
+        where,
+        orderBy: { created_at: 'desc' },
+        take: 50,
+      }),
+      prisma.notification.count({
+        where: { user_id: req.user.id, is_read: false },
+      }),
+    ]);
+    res.json({ notifications, unread_count });
   } catch (e) { console.error(e); res.status(500).json({ error: 'Internal server error.' }); }
 };
 
 exports.markRead = async (req, res) => {
   try {
-    await db.query('UPDATE notifications SET is_read = 1 WHERE id = ? AND user_id = ?', [req.params.id, req.user.id]);
-    const r = await db.query('SELECT * FROM notifications WHERE id = ?', [req.params.id]);
-    if (!r.rows[0]) return res.status(404).json({ error: 'Notification not found.' });
-    res.json({ notification: r.rows[0] });
+    const existing = await prisma.notification.findFirst({
+      where: { id: Number(req.params.id), user_id: req.user.id },
+    });
+    if (!existing) return res.status(404).json({ error: 'Notification not found.' });
+    const notification = await prisma.notification.update({
+      where: { id: existing.id },
+      data: { is_read: true },
+    });
+    res.json({ notification });
   } catch (e) { console.error(e); res.status(500).json({ error: 'Internal server error.' }); }
 };
 
 exports.markAllRead = async (req, res) => {
   try {
-    const r = await db.query('UPDATE notifications SET is_read = 1 WHERE user_id = ? AND is_read = 0', [req.user.id]);
-    res.json({ message: `Marked ${r.rowCount} notification(s) as read.` });
+    const r = await prisma.notification.updateMany({
+      where: { user_id: req.user.id, is_read: false },
+      data: { is_read: true },
+    });
+    res.json({ message: `Marked ${r.count} notification(s) as read.` });
   } catch (e) { console.error(e); res.status(500).json({ error: 'Internal server error.' }); }
 };
 
 exports.deleteNotification = async (req, res) => {
   try {
-    await db.query('DELETE FROM notifications WHERE id = ? AND user_id = ?', [req.params.id, req.user.id]);
+    await prisma.notification.deleteMany({
+      where: { id: Number(req.params.id), user_id: req.user.id },
+    });
     res.json({ message: 'Notification deleted.' });
   } catch (e) { console.error(e); res.status(500).json({ error: 'Internal server error.' }); }
 };
 
 exports.createNotification = async (userId, type, title, body, data = null) => {
   try {
-    await db.query('INSERT INTO notifications (user_id, type, title, body, data) VALUES (?,?,?,?,?)',
-      [userId, type, title, body, data ? JSON.stringify(data) : null]);
+    await prisma.notification.create({
+      data: { user_id: Number(userId), type, title, body, data },
+    });
   } catch (e) { console.error('createNotification:', e); }
 };

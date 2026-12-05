@@ -1,52 +1,99 @@
-const db = require('../db');
+const { prisma, toNum } = require('../db');
 
-const getSellerId = async (uid) => { const r = await db.query('SELECT id FROM sellers WHERE user_id = ?', [uid]); if (!r.rows[0]) throw new Error('Seller profile not found.'); return r.rows[0].id; };
+const getSellerId = async (uid) => {
+  const s = await prisma.seller.findUnique({ where: { user_id: uid }, select: { id: true } });
+  if (!s) throw new Error('Seller profile not found.');
+  return s.id;
+};
 
 // ── Seller profile ────────────────────────────────────────────
 exports.getMySellerProfile = async (req, res) => {
   try {
-    const r = await db.query('SELECT s.*, u.full_name, u.email FROM sellers s JOIN users u ON u.id = s.user_id WHERE s.user_id = ?', [req.user.id]);
-    if (!r.rows[0]) return res.status(404).json({ error: 'Seller profile not found.' });
-    res.json({ seller: r.rows[0] });
+    const s = await prisma.seller.findUnique({
+      where: { user_id: req.user.id },
+      include: { user: { select: { full_name: true, email: true } } },
+    });
+    if (!s) return res.status(404).json({ error: 'Seller profile not found.' });
+    const { user, ...rest } = s;
+    res.json({ seller: { ...rest, ...user } });
   } catch (e) { console.error(e); res.status(500).json({ error: 'Internal server error.' }); }
 };
 
 exports.updateMySellerProfile = async (req, res) => {
-  const { business_name, location, description } = req.body;
-  const fields = []; const values = [];
-  if (business_name !== undefined) { fields.push('business_name = ?'); values.push(business_name); }
-  if (location !== undefined)      { fields.push('location = ?');      values.push(location); }
-  if (description !== undefined)   { fields.push('description = ?');   values.push(description); }
-  if (!fields.length) return res.status(400).json({ error: 'No fields.' });
-  fields.push('updated_at = NOW()'); values.push(req.user.id);
+  const data = {};
+  if (req.body.business_name !== undefined) data.business_name = req.body.business_name;
+  if (req.body.location !== undefined)      data.location      = req.body.location;
+  if (req.body.description !== undefined)   data.description   = req.body.description;
+  if (!Object.keys(data).length) return res.status(400).json({ error: 'No fields.' });
   try {
-    await db.query(`UPDATE sellers SET ${fields.join(', ')} WHERE user_id = ?`, values);
-    const r = await db.query('SELECT * FROM sellers WHERE user_id = ?', [req.user.id]);
-    res.json({ seller: r.rows[0] });
+    const seller = await prisma.seller.update({
+      where: { user_id: req.user.id },
+      data,
+    });
+    res.json({ seller });
   } catch (e) { console.error(e); res.status(500).json({ error: 'Internal server error.' }); }
 };
 
 // ── Products ──────────────────────────────────────────────────
 exports.getProducts = async (req, res) => {
   try {
-    let sql = 'SELECT p.*, s.business_name AS seller_name, s.location AS seller_location, s.rating AS seller_rating FROM products p JOIN sellers s ON s.id = p.seller_id WHERE p.is_active = 1';
-    const vals = [];
-    if (req.query.category)  { sql += ' AND p.category = ?';      vals.push(req.query.category); }
-    if (req.query.search)    { sql += ' AND (p.name LIKE ? OR p.description LIKE ?)'; vals.push(`%${req.query.search}%`, `%${req.query.search}%`); }
-    if (req.query.seller_id) { sql += ' AND p.seller_id = ?';     vals.push(req.query.seller_id); }
-    if (req.query.min_price) { sql += ' AND p.price >= ?';        vals.push(req.query.min_price); }
-    if (req.query.max_price) { sql += ' AND p.price <= ?';        vals.push(req.query.max_price); }
-    sql += ' ORDER BY p.created_at DESC';
-    const r = await db.query(sql, vals);
-    res.json({ products: r.rows });
+    const where = { is_active: true };
+    if (req.query.category)  where.category  = String(req.query.category);
+    if (req.query.seller_id) where.seller_id = Number(req.query.seller_id);
+    if (req.query.search) {
+      const q = String(req.query.search);
+      where.OR = [
+        { name: { contains: q, mode: 'insensitive' } },
+        { description: { contains: q, mode: 'insensitive' } },
+      ];
+    }
+    if (req.query.min_price || req.query.max_price) {
+      where.price = {};
+      if (req.query.min_price) where.price.gte = Number(req.query.min_price);
+      if (req.query.max_price) where.price.lte = Number(req.query.max_price);
+    }
+
+    const rows = await prisma.product.findMany({
+      where,
+      include: { seller: { select: { business_name: true, location: true, rating: true } } },
+      orderBy: { created_at: 'desc' },
+    });
+    const products = rows.map(({ seller, ...p }) => ({
+      ...p,
+      seller_name: seller?.business_name ?? null,
+      seller_location: seller?.location ?? null,
+      seller_rating: seller?.rating ?? null,
+    }));
+    res.json({ products });
   } catch (e) { console.error(e); res.status(500).json({ error: 'Internal server error.' }); }
 };
 
 exports.getProduct = async (req, res) => {
   try {
-    const r = await db.query('SELECT p.*, s.business_name AS seller_name, s.location AS seller_location, s.rating AS seller_rating, u.phone_number AS seller_phone FROM products p JOIN sellers s ON s.id = p.seller_id JOIN users u ON u.id = s.user_id WHERE p.id = ? AND p.is_active = 1', [req.params.id]);
-    if (!r.rows[0]) return res.status(404).json({ error: 'Product not found.' });
-    res.json({ product: r.rows[0] });
+    const row = await prisma.product.findFirst({
+      where: { id: Number(req.params.id), is_active: true },
+      include: {
+        seller: {
+          select: {
+            business_name: true,
+            location: true,
+            rating: true,
+            user: { select: { phone_number: true } },
+          },
+        },
+      },
+    });
+    if (!row) return res.status(404).json({ error: 'Product not found.' });
+    const { seller, ...p } = row;
+    res.json({
+      product: {
+        ...p,
+        seller_name: seller?.business_name ?? null,
+        seller_location: seller?.location ?? null,
+        seller_rating: seller?.rating ?? null,
+        seller_phone: seller?.user?.phone_number ?? null,
+      },
+    });
   } catch (e) { console.error(e); res.status(500).json({ error: 'Internal server error.' }); }
 };
 
@@ -55,36 +102,57 @@ exports.createProduct = async (req, res) => {
   if (!name || !category || price === undefined) return res.status(400).json({ error: 'name, category, price required.' });
   try {
     const sid = await getSellerId(req.user.id);
-    const ins = await db.query(
-      'INSERT INTO products (seller_id, name, description, category, price, quantity, unit, location, images) VALUES (?,?,?,?,?,?,?,?,?)',
-      [sid, name, description||null, category, price, quantity||0, unit||null, location||null, images ? JSON.stringify(images) : null]
-    );
-    const r = await db.query('SELECT * FROM products WHERE id = ?', [ins.insertId]);
-    res.status(201).json({ product: r.rows[0] });
+    const product = await prisma.product.create({
+      data: {
+        seller_id: sid,
+        name,
+        description: description || null,
+        category,
+        price: toNum(price),
+        quantity: quantity ? Number(quantity) : 0,
+        unit: unit || null,
+        location: location || null,
+        images: images || null,
+      },
+    });
+    res.status(201).json({ product });
   } catch (e) { console.error(e); res.status(500).json({ error: e.message }); }
 };
 
 exports.updateProduct = async (req, res) => {
-  const allowed = ['name','description','category','price','quantity','unit','location','is_active'];
-  const fields = []; const values = [];
-  for (const k of allowed) { if (req.body[k] !== undefined) { fields.push(`${k} = ?`); values.push(req.body[k]); } }
-  if (req.body.images !== undefined) { fields.push('images = ?'); values.push(JSON.stringify(req.body.images)); }
-  if (!fields.length) return res.status(400).json({ error: 'No fields.' });
-  fields.push('updated_at = NOW()');
+  const data = {};
+  if (req.body.name !== undefined)        data.name        = req.body.name;
+  if (req.body.description !== undefined) data.description = req.body.description;
+  if (req.body.category !== undefined)    data.category    = req.body.category;
+  if (req.body.price !== undefined)       data.price       = toNum(req.body.price);
+  if (req.body.quantity !== undefined)    data.quantity    = Number(req.body.quantity);
+  if (req.body.unit !== undefined)        data.unit        = req.body.unit;
+  if (req.body.location !== undefined)    data.location    = req.body.location;
+  if (req.body.is_active !== undefined)   data.is_active   = Boolean(req.body.is_active);
+  if (req.body.images !== undefined)      data.images      = req.body.images;
+  if (!Object.keys(data).length) return res.status(400).json({ error: 'No fields.' });
+
   try {
     const sid = await getSellerId(req.user.id);
-    values.push(req.params.id, sid);
-    await db.query(`UPDATE products SET ${fields.join(', ')} WHERE id = ? AND seller_id = ?`, values);
-    const r = await db.query('SELECT * FROM products WHERE id = ?', [req.params.id]);
-    if (!r.rows[0]) return res.status(404).json({ error: 'Product not found.' });
-    res.json({ product: r.rows[0] });
+    const existing = await prisma.product.findFirst({
+      where: { id: Number(req.params.id), seller_id: sid },
+    });
+    if (!existing) return res.status(404).json({ error: 'Product not found.' });
+    const product = await prisma.product.update({
+      where: { id: existing.id },
+      data,
+    });
+    res.json({ product });
   } catch (e) { console.error(e); res.status(500).json({ error: e.message }); }
 };
 
 exports.deleteProduct = async (req, res) => {
   try {
     const sid = await getSellerId(req.user.id);
-    await db.query('UPDATE products SET is_active = 0, updated_at = NOW() WHERE id = ? AND seller_id = ?', [req.params.id, sid]);
+    await prisma.product.updateMany({
+      where: { id: Number(req.params.id), seller_id: sid },
+      data: { is_active: false },
+    });
     res.json({ message: 'Product removed.' });
   } catch (e) { console.error(e); res.status(500).json({ error: e.message }); }
 };
@@ -94,62 +162,142 @@ exports.createOrder = async (req, res) => {
   const { items, delivery_address, notes } = req.body;
   if (!items || !items.length) return res.status(400).json({ error: 'items required.' });
   try {
-    let total = 0; let sellerId = null; const resolved = [];
-    for (const item of items) {
-      const p = await db.query('SELECT id, seller_id, price, quantity, name FROM products WHERE id = ? AND is_active = 1', [item.product_id]);
-      if (!p.rows[0]) return res.status(404).json({ error: `Product ${item.product_id} not found.` });
-      const prod = p.rows[0];
-      if (prod.quantity < item.quantity) return res.status(400).json({ error: `Insufficient stock: ${prod.name}` });
-      if (sellerId && sellerId !== prod.seller_id) return res.status(400).json({ error: 'All items must be from same seller.' });
-      sellerId = prod.seller_id;
-      const sub = parseFloat(prod.price) * item.quantity;
-      total += sub;
-      resolved.push({ ...item, unit_price: prod.price, subtotal: sub });
-    }
-    const ord = await db.query('INSERT INTO orders (buyer_id, seller_id, total_amount, delivery_address, notes) VALUES (?,?,?,?,?)', [req.user.id, sellerId, total, delivery_address||null, notes||null]);
-    const orderId = ord.insertId;
-    for (const item of resolved) {
-      await db.query('INSERT INTO order_items (order_id, product_id, quantity, unit_price, subtotal) VALUES (?,?,?,?,?)', [orderId, item.product_id, item.quantity, item.unit_price, item.subtotal]);
-      await db.query('UPDATE products SET quantity = quantity - ?, updated_at = NOW() WHERE id = ?', [item.quantity, item.product_id]);
-    }
-    const order = await db.query('SELECT * FROM orders WHERE id = ?', [orderId]);
-    const oi    = await db.query('SELECT oi.*, p.name AS product_name FROM order_items oi JOIN products p ON p.id = oi.product_id WHERE oi.order_id = ?', [orderId]);
-    res.status(201).json({ order: order.rows[0], items: oi.rows });
-  } catch (e) { console.error(e); res.status(500).json({ error: 'Internal server error.' }); }
+    const result = await prisma.$transaction(async (tx) => {
+      let total = 0;
+      let sellerId = null;
+      const resolved = [];
+
+      for (const item of items) {
+        const prod = await tx.product.findFirst({
+          where: { id: Number(item.product_id), is_active: true },
+        });
+        if (!prod) {
+          const err = new Error(`Product ${item.product_id} not found.`);
+          err.statusCode = 404;
+          throw err;
+        }
+        if (prod.quantity < item.quantity) {
+          const err = new Error(`Insufficient stock: ${prod.name}`);
+          err.statusCode = 400;
+          throw err;
+        }
+        if (sellerId && sellerId !== prod.seller_id) {
+          const err = new Error('All items must be from same seller.');
+          err.statusCode = 400;
+          throw err;
+        }
+        sellerId = prod.seller_id;
+        const unitPrice = Number(prod.price);
+        const sub = unitPrice * item.quantity;
+        total += sub;
+        resolved.push({
+          product_id: prod.id,
+          quantity: Number(item.quantity),
+          unit_price: unitPrice,
+          subtotal: sub,
+        });
+      }
+
+      const order = await tx.order.create({
+        data: {
+          buyer_id: req.user.id,
+          seller_id: sellerId,
+          total_amount: total,
+          delivery_address: delivery_address || null,
+          notes: notes || null,
+          items: {
+            create: resolved,
+          },
+        },
+      });
+
+      for (const item of resolved) {
+        await tx.product.update({
+          where: { id: item.product_id },
+          data: { quantity: { decrement: item.quantity } },
+        });
+      }
+
+      const oiRows = await tx.orderItem.findMany({
+        where: { order_id: order.id },
+        include: { product: { select: { name: true } } },
+      });
+      const orderItems = oiRows.map(({ product, ...oi }) => ({
+        ...oi,
+        product_name: product?.name ?? null,
+      }));
+      return { order, items: orderItems };
+    });
+
+    res.status(201).json(result);
+  } catch (e) {
+    if (e.statusCode) return res.status(e.statusCode).json({ error: e.message });
+    console.error(e); res.status(500).json({ error: 'Internal server error.' });
+  }
 };
 
 exports.getOrders = async (req, res) => {
   try {
-    let sql, vals;
     if (req.user.role === 'seller') {
       const sid = await getSellerId(req.user.id);
-      sql = 'SELECT o.*, u.full_name AS buyer_name FROM orders o JOIN users u ON u.id = o.buyer_id WHERE o.seller_id = ? ORDER BY o.created_at DESC'; vals = [sid];
-    } else {
-      sql = 'SELECT o.*, s.business_name AS seller_name FROM orders o JOIN sellers s ON s.id = o.seller_id WHERE o.buyer_id = ? ORDER BY o.created_at DESC'; vals = [req.user.id];
+      const rows = await prisma.order.findMany({
+        where: { seller_id: sid },
+        include: { buyer: { select: { full_name: true } } },
+        orderBy: { created_at: 'desc' },
+      });
+      return res.json({
+        orders: rows.map(({ buyer, ...o }) => ({ ...o, buyer_name: buyer?.full_name ?? null })),
+      });
     }
-    const r = await db.query(sql, vals);
-    res.json({ orders: r.rows });
+    const rows = await prisma.order.findMany({
+      where: { buyer_id: req.user.id },
+      include: { seller: { select: { business_name: true } } },
+      orderBy: { created_at: 'desc' },
+    });
+    res.json({
+      orders: rows.map(({ seller, ...o }) => ({ ...o, seller_name: seller?.business_name ?? null })),
+    });
   } catch (e) { console.error(e); res.status(500).json({ error: e.message }); }
 };
 
 exports.getOrder = async (req, res) => {
   try {
-    const r  = await db.query('SELECT * FROM orders WHERE id = ? AND (buyer_id = ? OR seller_id IN (SELECT id FROM sellers WHERE user_id = ?))', [req.params.id, req.user.id, req.user.id]);
-    if (!r.rows[0]) return res.status(404).json({ error: 'Order not found.' });
-    const oi = await db.query('SELECT oi.*, p.name AS product_name FROM order_items oi JOIN products p ON p.id = oi.product_id WHERE oi.order_id = ?', [req.params.id]);
-    res.json({ order: r.rows[0], items: oi.rows });
+    const seller = await prisma.seller.findUnique({ where: { user_id: req.user.id }, select: { id: true } });
+    const row = await prisma.order.findFirst({
+      where: {
+        id: Number(req.params.id),
+        OR: [
+          { buyer_id: req.user.id },
+          ...(seller ? [{ seller_id: seller.id }] : []),
+        ],
+      },
+      include: {
+        items: { include: { product: { select: { name: true } } } },
+      },
+    });
+    if (!row) return res.status(404).json({ error: 'Order not found.' });
+    const { items, ...order } = row;
+    res.json({
+      order,
+      items: items.map(({ product, ...oi }) => ({ ...oi, product_name: product?.name ?? null })),
+    });
   } catch (e) { console.error(e); res.status(500).json({ error: 'Internal server error.' }); }
 };
 
 exports.updateOrderStatus = async (req, res) => {
   const { status } = req.body;
-  const valid = ['confirmed','shipped','delivered','cancelled'];
+  const valid = ['confirmed', 'shipped', 'delivered', 'cancelled'];
   if (!valid.includes(status)) return res.status(400).json({ error: `status must be: ${valid.join(', ')}` });
   try {
     const sid = await getSellerId(req.user.id);
-    await db.query('UPDATE orders SET status = ?, updated_at = NOW() WHERE id = ? AND seller_id = ?', [status, req.params.id, sid]);
-    const r = await db.query('SELECT * FROM orders WHERE id = ?', [req.params.id]);
-    if (!r.rows[0]) return res.status(404).json({ error: 'Order not found.' });
-    res.json({ order: r.rows[0] });
+    const existing = await prisma.order.findFirst({
+      where: { id: Number(req.params.id), seller_id: sid },
+    });
+    if (!existing) return res.status(404).json({ error: 'Order not found.' });
+    const order = await prisma.order.update({
+      where: { id: existing.id },
+      data: { status },
+    });
+    res.json({ order });
   } catch (e) { console.error(e); res.status(500).json({ error: e.message }); }
 };

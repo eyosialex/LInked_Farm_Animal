@@ -1,7 +1,7 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
-const { testConnection } = require('./db');
+const { prisma, testConnection } = require('./db');
 
 const app = express();
 app.use(cors());
@@ -20,8 +20,13 @@ app.use('/api/learning',      require('./routes/learning'));
 app.use('/api/notifications', require('./routes/notifications'));
 app.use('/api/admin',         require('./routes/admin'));
 
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'OK', message: 'Animal Farm API is running.', timestamp: new Date() });
+app.get('/api/health', (_req, res) => {
+  res.json({
+    status: 'OK',
+    database: 'PostgreSQL (Prisma)',
+    message: 'Animal Farm API is running.',
+    timestamp: new Date(),
+  });
 });
 
 app.use((_req, res) => res.status(404).json({ error: 'Route not found.' }));
@@ -35,11 +40,16 @@ const PORT = process.env.PORT || 5000;
 
 testConnection()
   .then(() => {
-    console.log('✅  MySQL connected.');
+    console.log('✅  PostgreSQL connected via Prisma.');
     app.listen(PORT, () => console.log(`🚀  Animal Farm API running on port ${PORT}`));
   })
   .catch((err) => {
-    console.error('❌  Cannot connect to MySQL:', err.message);
-    console.error('   Check DB_HOST / DB_USER / DB_PASSWORD / DB_NAME in .env');
+    console.error('❌  Cannot connect to PostgreSQL:', err.message);
+    console.error('   Check DATABASE_URL in .env or run docker compose up -d');
     process.exit(1);
   });
+
+process.on('SIGTERM', async () => {
+  await prisma.$disconnect();
+  process.exit(0);
+});

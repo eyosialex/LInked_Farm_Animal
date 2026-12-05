@@ -1,0 +1,493 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            Int      @id @default(autoincrement())
+  full_name     String   @db.VarChar(100)
+  email         String   @unique @db.VarChar(100)
+  phone_number  String   @unique @db.VarChar(20)
+  password_hash String   @db.VarChar(255)
+  role          String   @default("farmer") @db.VarChar(20)
+  is_active     Boolean  @default(true)
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  farmer            Farmer?
+  advisor           Advisor?
+  seller            Seller?
+  orders            Order[]
+  farm_jobs         FarmJob[]
+  job_applications  JobApplication[]
+  learning_progress LearningProgress[]
+  learning_authored LearningMaterial[]
+  notifications     Notification[]
+  booking_messages  BookingMessage[]
+  audit_logs        AuditLog[]
+
+  @@map("users")
+}
+
+model Farmer {
+  id                 Int      @id @default(autoincrement())
+  user_id            Int      @unique
+  location           String?  @db.VarChar(150)
+  preferred_language String   @default("en") @db.VarChar(10)
+  bio                String?  @db.Text
+  created_at         DateTime @default(now())
+  updated_at         DateTime @updatedAt
+
+  user             User             @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  farms            Farm[]
+  animals          Animal[]
+  ai_conversations AiConversation[]
+  advisor_bookings AdvisorBooking[]
+  advisor_reviews  AdvisorReview[]
+
+  @@map("farmers")
+}
+
+model Advisor {
+  id               Int      @id @default(autoincrement())
+  user_id          Int      @unique
+  specialization   String?  @db.VarChar(150)
+  experience_years Int?     @default(0)
+  location         String?  @db.VarChar(150)
+  service_area     String?  @db.VarChar(255)
+  languages        Json?
+  in_person_fee    Decimal? @default(0.00) @db.Decimal(10, 2)
+  online_fee       Decimal? @default(0.00) @db.Decimal(10, 2)
+  rating           Decimal  @default(0.00) @db.Decimal(3, 2)
+  review_count     Int      @default(0)
+  is_verified      Boolean  @default(false)
+  availability     Json?
+  bio              String?  @db.Text
+  created_at       DateTime @default(now())
+  updated_at       DateTime @updatedAt
+
+  user             User             @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  advisor_bookings AdvisorBooking[]
+  visit_reports    VisitReport[]
+  advisor_reviews  AdvisorReview[]
+
+  @@map("advisors")
+}
+
+model Seller {
+  id            Int      @id @default(autoincrement())
+  user_id       Int      @unique
+  business_name String?  @db.VarChar(150)
+  location      String?  @db.VarChar(255)
+  description   String?  @db.Text
+  rating        Decimal  @default(0.00) @db.Decimal(3, 2)
+  review_count  Int      @default(0)
+  is_verified   Boolean  @default(false)
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  user     User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  products Product[]
+  orders   Order[]
+
+  @@map("sellers")
+}
+
+model Farm {
+  id            Int      @id @default(autoincrement())
+  farmer_id     Int
+  name          String   @db.VarChar(150)
+  farm_type     String?  @db.VarChar(100)
+  location      String?  @db.VarChar(255)
+  latitude      Decimal? @db.Decimal(9, 6)
+  longitude     Decimal? @db.Decimal(9, 6)
+  size_hectares Decimal? @db.Decimal(10, 2)
+  notes         String?  @db.Text
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  farmer    Farmer    @relation(fields: [farmer_id], references: [id], onDelete: Cascade)
+  animals   Animal[]
+  farm_jobs FarmJob[]
+
+  @@map("farms")
+}
+
+model Animal {
+  id         Int       @id @default(autoincrement())
+  farm_id    Int
+  farmer_id  Int
+  name       String?   @db.VarChar(100)
+  tag_id     String?   @db.VarChar(50)
+  species    String    @db.VarChar(50)
+  breed      String?   @db.VarChar(100)
+  sex        String?   @db.VarChar(10)
+  birth_date DateTime? @db.Date
+  weight_kg  Decimal?  @db.Decimal(8, 2)
+  status     String    @default("active") @db.VarChar(50)
+  notes      String?   @db.Text
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+
+  farm             Farm                   @relation(fields: [farm_id], references: [id], onDelete: Cascade)
+  farmer           Farmer                 @relation(fields: [farmer_id], references: [id], onDelete: Cascade)
+  health_records   AnimalHealthRecord[]
+  feed_records     AnimalFeedRecord[]
+  breeding_records AnimalBreedingRecord[]
+  advisor_bookings AdvisorBooking[]
+  ai_conversations AiConversation[]
+
+  @@map("animals")
+}
+
+model AnimalHealthRecord {
+  id              Int       @id @default(autoincrement())
+  animal_id       Int
+  record_type     String    @db.VarChar(50)
+  description     String    @db.Text
+  diagnosis       String?   @db.Text
+  treatment       String?   @db.Text
+  medication      String?   @db.VarChar(255)
+  dosage          String?   @db.VarChar(100)
+  administered_by String?   @db.VarChar(100)
+  record_date     DateTime  @default(now()) @db.Date
+  next_due_date   DateTime? @db.Date
+  notes           String?   @db.Text
+  created_by      Int?
+  created_at      DateTime  @default(now())
+
+  animal Animal @relation(fields: [animal_id], references: [id], onDelete: Cascade)
+
+  @@map("animal_health_records")
+}
+
+model AnimalFeedRecord {
+  id          Int      @id @default(autoincrement())
+  animal_id   Int
+  feed_type   String   @db.VarChar(150)
+  quantity_kg Decimal? @db.Decimal(8, 2)
+  frequency   String?  @db.VarChar(100)
+  feed_date   DateTime @default(now()) @db.Date
+  notes       String?  @db.Text
+  created_by  Int?
+  created_at  DateTime @default(now())
+
+  animal Animal @relation(fields: [animal_id], references: [id], onDelete: Cascade)
+
+  @@map("animal_feed_records")
+}
+
+model AnimalBreedingRecord {
+  id              Int       @id @default(autoincrement())
+  animal_id       Int
+  sire_id         Int?
+  breeding_date   DateTime  @db.Date
+  method          String?   @db.VarChar(50)
+  expected_birth  DateTime? @db.Date
+  actual_birth    DateTime? @db.Date
+  offspring_count Int?
+  outcome         String?   @default("pending") @db.VarChar(50)
+  notes           String?   @db.Text
+  created_by      Int?
+  created_at      DateTime  @default(now())
+
+  animal Animal @relation(fields: [animal_id], references: [id], onDelete: Cascade)
+
+  @@map("animal_breeding_records")
+}
+
+model KnowledgeDocument {
+  id          Int              @id @default(autoincrement())
+  title       String           @db.VarChar(255)
+  source      String?          @db.VarChar(255)
+  category    String?          @db.VarChar(100)
+  animal_type String?          @db.VarChar(100)
+  language    String           @default("en") @db.VarChar(10)
+  is_active   Boolean          @default(true)
+  created_by  Int?
+  created_at  DateTime         @default(now())
+  updated_at  DateTime         @updatedAt
+  chunks      KnowledgeChunk[]
+
+  @@map("knowledge_documents")
+}
+
+model KnowledgeChunk {
+  id          Int               @id @default(autoincrement())
+  document_id Int
+  content     String            @db.Text
+  chunk_index Int               @default(0)
+  metadata    Json?
+  created_at  DateTime          @default(now())
+  document    KnowledgeDocument @relation(fields: [document_id], references: [id], onDelete: Cascade)
+
+  @@map("knowledge_chunks")
+}
+
+model AiConversation {
+  id         Int         @id @default(autoincrement())
+  farmer_id  Int
+  title      String?     @db.VarChar(255)
+  animal_id  Int?
+  created_at DateTime    @default(now())
+  updated_at DateTime    @updatedAt
+  farmer     Farmer      @relation(fields: [farmer_id], references: [id], onDelete: Cascade)
+  animal     Animal?     @relation(fields: [animal_id], references: [id], onDelete: SetNull)
+  messages   AiMessage[]
+
+  @@map("ai_conversations")
+}
+
+model AiMessage {
+  id                Int            @id @default(autoincrement())
+  conversation_id   Int
+  role              String         @db.VarChar(15)
+  content           String         @db.Text
+  risk_level        String?        @db.VarChar(20)
+  sources           Json?
+  recommend_advisor Boolean?       @default(false)
+  image_url         String?        @db.VarChar(500)
+  created_at        DateTime       @default(now())
+  conversation      AiConversation @relation(fields: [conversation_id], references: [id], onDelete: Cascade)
+
+  @@map("ai_messages")
+}
+
+model AdvisorBooking {
+  id                   Int       @id @default(autoincrement())
+  farmer_id            Int
+  advisor_id           Int
+  booking_type         String    @db.VarChar(30)
+  status               String    @default("pending") @db.VarChar(30)
+  animal_id            Int?
+  animal_access_status String    @default("none") @db.VarChar(20)
+  issue_description    String?   @db.Text
+  farm_location        String?   @db.VarChar(255)
+  latitude             Decimal?  @db.Decimal(9, 6)
+  longitude            Decimal?  @db.Decimal(9, 6)
+  preferred_date       DateTime? @db.Date
+  preferred_time       String?   @db.VarChar(20)
+  confirmed_datetime   DateTime?
+  fee                  Decimal?  @db.Decimal(10, 2)
+  notes                String?   @db.Text
+  attachments          Json?
+  created_at           DateTime  @default(now())
+  updated_at           DateTime  @updatedAt
+
+  farmer   Farmer           @relation(fields: [farmer_id], references: [id], onDelete: Cascade)
+  advisor  Advisor          @relation(fields: [advisor_id], references: [id], onDelete: Cascade)
+  animal   Animal?          @relation(fields: [animal_id], references: [id], onDelete: SetNull)
+  reports  VisitReport[]
+  reviews  AdvisorReview[]
+  messages BookingMessage[]
+
+  @@map("advisor_bookings")
+}
+
+model VisitReport {
+  id              Int            @id @default(autoincrement())
+  booking_id      Int
+  advisor_id      Int
+  observations    String         @db.Text
+  assessment      String?        @db.Text
+  recommendations String?        @db.Text
+  follow_up_date  DateTime?      @db.Date
+  attachments     Json?
+  created_at      DateTime       @default(now())
+  booking         AdvisorBooking @relation(fields: [booking_id], references: [id], onDelete: Cascade)
+  advisor         Advisor        @relation(fields: [advisor_id], references: [id], onDelete: Cascade)
+
+  @@map("visit_reports")
+}
+
+model AdvisorReview {
+  id           Int            @id @default(autoincrement())
+  booking_id   Int
+  farmer_id    Int
+  advisor_id   Int
+  rating       Int
+  review_text  String?        @db.Text
+  is_moderated Boolean        @default(false)
+  created_at   DateTime       @default(now())
+  booking      AdvisorBooking @relation(fields: [booking_id], references: [id], onDelete: Cascade)
+  farmer       Farmer         @relation(fields: [farmer_id], references: [id], onDelete: Cascade)
+  advisor      Advisor        @relation(fields: [advisor_id], references: [id], onDelete: Cascade)
+
+  @@unique([booking_id, farmer_id])
+  @@map("advisor_reviews")
+}
+
+model BookingMessage {
+  id            Int            @id @default(autoincrement())
+  booking_id    Int
+  sender_id     Int
+  sender_role   String         @db.VarChar(20)
+  message       String         @db.Text
+  animal_status String?        @db.VarChar(50)
+  created_at    DateTime       @default(now())
+  booking       AdvisorBooking @relation(fields: [booking_id], references: [id], onDelete: Cascade)
+  sender        User           @relation(fields: [sender_id], references: [id], onDelete: Cascade)
+
+  @@map("booking_messages")
+}
+
+model Product {
+  id          Int         @id @default(autoincrement())
+  seller_id   Int
+  name        String      @db.VarChar(255)
+  description String?     @db.Text
+  category    String      @db.VarChar(100)
+  price       Decimal     @db.Decimal(10, 2)
+  quantity    Int         @default(0)
+  unit        String?     @db.VarChar(30)
+  location    String?     @db.VarChar(255)
+  images      Json?
+  is_active   Boolean     @default(true)
+  created_at  DateTime    @default(now())
+  updated_at  DateTime    @updatedAt
+  seller      Seller      @relation(fields: [seller_id], references: [id], onDelete: Cascade)
+  order_items OrderItem[]
+
+  @@map("products")
+}
+
+model Order {
+  id               Int         @id @default(autoincrement())
+  buyer_id         Int
+  seller_id        Int
+  status           String      @default("pending") @db.VarChar(30)
+  total_amount     Decimal     @default(0.00) @db.Decimal(10, 2)
+  delivery_address String?     @db.VarChar(255)
+  notes            String?     @db.Text
+  created_at       DateTime    @default(now())
+  updated_at       DateTime    @updatedAt
+  buyer            User        @relation(fields: [buyer_id], references: [id])
+  seller           Seller      @relation(fields: [seller_id], references: [id])
+  items            OrderItem[]
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id         Int     @id @default(autoincrement())
+  order_id   Int
+  product_id Int
+  quantity   Int
+  unit_price Decimal @db.Decimal(10, 2)
+  subtotal   Decimal @db.Decimal(10, 2)
+  order      Order   @relation(fields: [order_id], references: [id], onDelete: Cascade)
+  product    Product @relation(fields: [product_id], references: [id])
+
+  @@map("order_items")
+}
+
+model FarmJob {
+  id                   Int              @id @default(autoincrement())
+  posted_by            Int
+  farm_id              Int?
+  title                String           @db.VarChar(255)
+  description          String           @db.Text
+  location             String?          @db.VarChar(255)
+  job_type             String           @default("full_time") @db.VarChar(50)
+  required_skills      Json?
+  duration             String?          @db.VarChar(100)
+  compensation         String?          @db.VarChar(150)
+  schedule             String?          @db.VarChar(255)
+  status               String           @default("open") @db.VarChar(30)
+  application_deadline DateTime?        @db.Date
+  created_at           DateTime         @default(now())
+  updated_at           DateTime         @updatedAt
+  poster               User             @relation(fields: [posted_by], references: [id])
+  farm                 Farm?            @relation(fields: [farm_id], references: [id], onDelete: SetNull)
+  applications         JobApplication[]
+
+  @@map("farm_jobs")
+}
+
+model JobApplication {
+  id            Int      @id @default(autoincrement())
+  job_id        Int
+  applicant_id  Int
+  cover_message String?  @db.Text
+  experience    String?  @db.Text
+  skills        Json?
+  availability  String?  @db.VarChar(150)
+  status        String   @default("pending") @db.VarChar(30)
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+  job           FarmJob  @relation(fields: [job_id], references: [id], onDelete: Cascade)
+  applicant     User     @relation(fields: [applicant_id], references: [id])
+
+  @@unique([job_id, applicant_id])
+  @@map("job_applications")
+}
+
+model LearningMaterial {
+  id               Int                @id @default(autoincrement())
+  title            String             @db.VarChar(255)
+  description      String?            @db.Text
+  content_type     String             @db.VarChar(30)
+  category         String             @db.VarChar(100)
+  content_url      String?            @db.VarChar(500)
+  content_body     String?            @db.Text
+  thumbnail_url    String?            @db.VarChar(500)
+  duration_minutes Int?
+  author_id        Int?
+  language         String             @default("en") @db.VarChar(10)
+  is_published     Boolean            @default(false)
+  is_free          Boolean            @default(true)
+  created_at       DateTime           @default(now())
+  updated_at       DateTime           @updatedAt
+  author           User?              @relation(fields: [author_id], references: [id], onDelete: SetNull)
+  progress         LearningProgress[]
+
+  @@map("learning_materials")
+}
+
+model LearningProgress {
+  id               Int              @id @default(autoincrement())
+  user_id          Int
+  material_id      Int
+  status           String           @default("started") @db.VarChar(20)
+  progress_percent Int              @default(0)
+  completed_at     DateTime?
+  created_at       DateTime         @default(now())
+  updated_at       DateTime         @updatedAt
+  user             User             @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  material         LearningMaterial @relation(fields: [material_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, material_id])
+  @@map("learning_progress")
+}
+
+model Notification {
+  id         Int      @id @default(autoincrement())
+  user_id    Int
+  type       String   @db.VarChar(50)
+  title      String   @db.VarChar(255)
+  body       String   @db.Text
+  data       Json?
+  is_read    Boolean  @default(false)
+  created_at DateTime @default(now())
+  user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("notifications")
+}
+
+model AuditLog {
+  id          Int      @id @default(autoincrement())
+  user_id     Int?
+  action      String   @db.VarChar(100)
+  entity_type String?  @db.VarChar(50)
+  entity_id   Int?
+  details     Json?
+  ip_address  String?  @db.VarChar(50)
+  created_at  DateTime @default(now())
+  user        User?    @relation(fields: [user_id], references: [id], onDelete: SetNull)
+
+  @@map("audit_logs")
+}

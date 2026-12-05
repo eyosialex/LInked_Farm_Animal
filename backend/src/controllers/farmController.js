@@ -1,16 +1,19 @@
-const db = require('../db');
+const { prisma, toNum } = require('../db');
 
 const getFarmerId = async (userId) => {
-  const r = await db.query('SELECT id FROM farmers WHERE user_id = ?', [userId]);
-  if (!r.rows[0]) throw new Error('Farmer profile not found.');
-  return r.rows[0].id;
+  const f = await prisma.farmer.findUnique({ where: { user_id: userId }, select: { id: true } });
+  if (!f) throw new Error('Farmer profile not found.');
+  return f.id;
 };
 
 exports.getMyFarms = async (req, res) => {
   try {
     const fid = await getFarmerId(req.user.id);
-    const r   = await db.query('SELECT * FROM farms WHERE farmer_id = ? ORDER BY created_at DESC', [fid]);
-    res.json({ farms: r.rows });
+    const farms = await prisma.farm.findMany({
+      where: { farmer_id: fid },
+      orderBy: { created_at: 'desc' },
+    });
+    res.json({ farms });
   } catch (e) { console.error(e); res.status(500).json({ error: e.message }); }
 };
 
@@ -19,47 +22,64 @@ exports.createFarm = async (req, res) => {
   if (!name) return res.status(400).json({ error: 'Farm name is required.' });
   try {
     const fid = await getFarmerId(req.user.id);
-    const ins = await db.query(
-      'INSERT INTO farms (farmer_id, name, farm_type, location, latitude, longitude, size_hectares, notes) VALUES (?,?,?,?,?,?,?,?)',
-      [fid, name, farm_type||null, location||null, latitude||null, longitude||null, size_hectares||null, notes||null]
-    );
-    const r = await db.query('SELECT * FROM farms WHERE id = ?', [ins.insertId]);
-    res.status(201).json({ farm: r.rows[0] });
+    const farm = await prisma.farm.create({
+      data: {
+        farmer_id: fid,
+        name,
+        farm_type: farm_type || null,
+        location: location || null,
+        latitude: toNum(latitude),
+        longitude: toNum(longitude),
+        size_hectares: toNum(size_hectares),
+        notes: notes || null,
+      },
+    });
+    res.status(201).json({ farm });
   } catch (e) { console.error(e); res.status(500).json({ error: 'Internal server error.' }); }
 };
 
 exports.getFarm = async (req, res) => {
   try {
     const fid = await getFarmerId(req.user.id);
-    const r   = await db.query('SELECT * FROM farms WHERE id = ? AND farmer_id = ?', [req.params.id, fid]);
-    if (!r.rows[0]) return res.status(404).json({ error: 'Farm not found.' });
-    res.json({ farm: r.rows[0] });
+    const farm = await prisma.farm.findFirst({
+      where: { id: Number(req.params.id), farmer_id: fid },
+    });
+    if (!farm) return res.status(404).json({ error: 'Farm not found.' });
+    res.json({ farm });
   } catch (e) { console.error(e); res.status(500).json({ error: e.message }); }
 };
 
 exports.updateFarm = async (req, res) => {
-  const allowed = ['name','farm_type','location','latitude','longitude','size_hectares','notes'];
-  const fields = []; const values = [];
-  for (const k of allowed) {
-    if (req.body[k] !== undefined) { fields.push(`${k} = ?`); values.push(req.body[k]); }
-  }
-  if (!fields.length) return res.status(400).json({ error: 'No fields to update.' });
-  fields.push('updated_at = NOW()');
+  const data = {};
+  if (req.body.name !== undefined)          data.name          = req.body.name;
+  if (req.body.farm_type !== undefined)     data.farm_type     = req.body.farm_type;
+  if (req.body.location !== undefined)      data.location      = req.body.location;
+  if (req.body.latitude !== undefined)      data.latitude      = toNum(req.body.latitude);
+  if (req.body.longitude !== undefined)     data.longitude     = toNum(req.body.longitude);
+  if (req.body.size_hectares !== undefined) data.size_hectares = toNum(req.body.size_hectares);
+  if (req.body.notes !== undefined)         data.notes         = req.body.notes;
+  if (!Object.keys(data).length) return res.status(400).json({ error: 'No fields to update.' });
   try {
     const fid = await getFarmerId(req.user.id);
-    values.push(req.params.id, fid);
-    await db.query(`UPDATE farms SET ${fields.join(', ')} WHERE id = ? AND farmer_id = ?`, values);
-    const r = await db.query('SELECT * FROM farms WHERE id = ?', [req.params.id]);
-    if (!r.rows[0]) return res.status(404).json({ error: 'Farm not found.' });
-    res.json({ farm: r.rows[0] });
+    const existing = await prisma.farm.findFirst({
+      where: { id: Number(req.params.id), farmer_id: fid },
+    });
+    if (!existing) return res.status(404).json({ error: 'Farm not found.' });
+    const farm = await prisma.farm.update({
+      where: { id: existing.id },
+      data,
+    });
+    res.json({ farm });
   } catch (e) { console.error(e); res.status(500).json({ error: e.message }); }
 };
 
 exports.deleteFarm = async (req, res) => {
   try {
     const fid = await getFarmerId(req.user.id);
-    const r   = await db.query('DELETE FROM farms WHERE id = ? AND farmer_id = ?', [req.params.id, fid]);
-    if (r.rowCount === 0) return res.status(404).json({ error: 'Farm not found.' });
+    const r = await prisma.farm.deleteMany({
+      where: { id: Number(req.params.id), farmer_id: fid },
+    });
+    if (r.count === 0) return res.status(404).json({ error: 'Farm not found.' });
     res.json({ message: 'Farm deleted.' });
   } catch (e) { console.error(e); res.status(500).json({ error: e.message }); }
 };

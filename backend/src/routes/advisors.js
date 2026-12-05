@@ -5,7 +5,6 @@ const { authenticate, authorize } = require('../middleware/auth');
 
 // ─── PUBLIC ──────────────────────────────────────────────────
 router.get('/', advisorController.getAdvisors);
-router.get('/:id', advisorController.getAdvisor);
 
 // ─── ADVISOR PROFILE (own) ───────────────────────────────────
 router.get('/profile/me', authenticate, authorize('advisor'), advisorController.getMyProfile);
@@ -24,5 +23,14 @@ router.post('/bookings/:id/report', authenticate, authorize('advisor'), advisorC
 
 // Farmer submits review after completed booking
 router.post('/bookings/:id/review', authenticate, authorize('farmer'), advisorController.submitReview);
+
+// Animal status check-in messages & farmer-granted animal status access
+router.get('/bookings/:id/messages', authenticate, authorize('farmer', 'advisor'), advisorController.getBookingMessages);
+router.get('/bookings/:id/animal-status', authenticate, authorize('farmer', 'advisor'), advisorController.getBookingAnimalDetails);
+router.post('/bookings/:id/ask-status', authenticate, authorize('advisor'), advisorController.askAnimalStatus);
+router.post('/bookings/:id/reply-status', authenticate, authorize('farmer'), advisorController.replyAnimalStatus);
+
+// ─── PUBLIC DETAIL (keep after static routes like /bookings) ─
+router.get('/:id', advisorController.getAdvisor);
 
 module.exports = router;

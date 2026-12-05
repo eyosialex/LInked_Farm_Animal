@@ -1,12 +1,15 @@
-const db  = require('../db');
+const { prisma } = require('../db');
 const { ChatGoogleGenerativeAI } = require('@langchain/google-genai');
 const { SystemMessage, HumanMessage } = require('@langchain/core/messages');
 
-const llm = new ChatGoogleGenerativeAI({
-  model: 'gemini-1.5-pro',
-  maxOutputTokens: 2048,
-  apiKey: process.env.GEMINI_API_KEY,
-});
+const getLlm = () => {
+  if (!process.env.GEMINI_API_KEY) return null;
+  return new ChatGoogleGenerativeAI({
+    model: process.env.GEMINI_MODEL || 'gemini-1.5-pro',
+    maxOutputTokens: 2048,
+    apiKey: process.env.GEMINI_API_KEY,
+  });
+};
 
 const SYSTEM_PROMPT = `You are an AI Farm Advisor for the Animal Farm platform.
 Provide immediate, evidence-grounded farming guidance and help farmers decide when to contact a professional.
@@ -17,12 +20,12 @@ Respond ONLY with a JSON object (no markdown):
 { "answer": "...", "riskLevel": "low|medium|high", "sources": ["..."], "recommendAdvisor": true|false }`;
 
 const getFarmerId = async (userId) => {
-  const r = await db.query('SELECT id FROM farmers WHERE user_id = ?', [userId]);
-  return r.rows[0] ? r.rows[0].id : null;
+  const f = await prisma.farmer.findUnique({ where: { user_id: userId }, select: { id: true } });
+  return f ? f.id : null;
 };
 
 const parseAI = (raw) => {
-  let c = raw.trim().replace(/^```(?:json)?\n?/, '').replace(/\n?```$/, '').trim();
+  const c = String(raw || '').trim().replace(/^```(?:json)?\n?/, '').replace(/\n?```$/, '').trim();
   try { return JSON.parse(c); }
   catch { return { answer: c, riskLevel: 'medium', sources: [], recommendAdvisor: true }; }
 };
@@ -35,28 +38,61 @@ exports.askAI = async (req, res) => {
   try {
     const farmerId = await getFarmerId(req.user.id);
 
-    // Animal context
     let ctx = '';
     if (animal_id && farmerId) {
-      const ar = await db.query('SELECT species, breed, sex, weight_kg, status FROM animals WHERE id = ? AND farmer_id = ?', [animal_id, farmerId]);
-      if (ar.rows[0]) {
-        const a = ar.rows[0];
-        ctx = `\n\nAnimal: species=${a.species}, breed=${a.breed||'unknown'}, sex=${a.sex||'unknown'}, weight=${a.weight_kg||'?'}kg, status=${a.status}.`;
+      const a = await prisma.animal.findFirst({
+        where: { id: Number(animal_id), farmer_id: farmerId },
+        select: { species: true, breed: true, sex: true, weight_kg: true, status: true },
+      });
+      if (a) {
+        ctx = `\n\nAnimal: species=${a.species}, breed=${a.breed || 'unknown'}, sex=${a.sex || 'unknown'}, weight=${a.weight_kg || '?'}kg, status=${a.status}.`;
       }
     }
 
-    const aiResp = await llm.invoke([new SystemMessage(SYSTEM_PROMPT), new HumanMessage(question + ctx)]);
-    const parsed = parseAI(aiResp.content);
+    const llm = getLlm();
+    let parsed;
+    if (!llm) {
+      parsed = {
+        answer:
+          'GEMINI_API_KEY is not configured on the backend yet. In the meantime, monitor vital signs (appetite, temperature, hydration, breathing), isolate any animal showing acute symptoms, and consult a verified veterinary advisor for an assessment.',
+        riskLevel: 'medium',
+        sources: ['Animal Farm Local Triage Guide'],
+        recommendAdvisor: true,
+      };
+    } else {
+      const aiResp = await llm.invoke([new SystemMessage(SYSTEM_PROMPT), new HumanMessage(question + ctx)]);
+      parsed = parseAI(aiResp.content);
+    }
 
     if (farmerId) {
-      let convId = conversation_id;
+      let convId = conversation_id ? Number(conversation_id) : null;
       if (!convId) {
-        const ci = await db.query('INSERT INTO ai_conversations (farmer_id, animal_id, title) VALUES (?,?,?)', [farmerId, animal_id||null, question.substring(0,100)]);
-        convId = ci.insertId;
+        const conv = await prisma.aiConversation.create({
+          data: {
+            farmer_id: farmerId,
+            animal_id: animal_id ? Number(animal_id) : null,
+            title: question.substring(0, 100),
+          },
+        });
+        convId = conv.id;
       }
-      await db.query('INSERT INTO ai_messages (conversation_id, role, content) VALUES (?,?,?)',                                      [convId, 'user', question]);
-      await db.query('INSERT INTO ai_messages (conversation_id, role, content, risk_level, sources, recommend_advisor) VALUES (?,?,?,?,?,?)', [convId, 'assistant', parsed.answer, parsed.riskLevel, JSON.stringify(parsed.sources||[]), parsed.recommendAdvisor ? 1 : 0]);
-      await db.query('UPDATE ai_conversations SET updated_at = NOW() WHERE id = ?', [convId]);
+      await prisma.aiMessage.createMany({
+        data: [
+          { conversation_id: convId, role: 'user', content: question },
+          {
+            conversation_id: convId,
+            role: 'assistant',
+            content: parsed.answer,
+            risk_level: parsed.riskLevel || null,
+            sources: parsed.sources || [],
+            recommend_advisor: Boolean(parsed.recommendAdvisor),
+          },
+        ],
+      });
+      await prisma.aiConversation.update({
+        where: { id: convId },
+        data: { updated_at: new Date() },
+      });
       return res.json({ ...parsed, conversation_id: convId });
     }
     res.json(parsed);
@@ -68,8 +104,17 @@ exports.getConversations = async (req, res) => {
   try {
     const fid = await getFarmerId(req.user.id);
     if (!fid) return res.status(403).json({ error: 'Farmer profile required.' });
-    const r = await db.query('SELECT c.*, a.species AS animal_species, a.name AS animal_name FROM ai_conversations c LEFT JOIN animals a ON a.id = c.animal_id WHERE c.farmer_id = ? ORDER BY c.updated_at DESC', [fid]);
-    res.json({ conversations: r.rows });
+    const rows = await prisma.aiConversation.findMany({
+      where: { farmer_id: fid },
+      include: { animal: { select: { species: true, name: true } } },
+      orderBy: { updated_at: 'desc' },
+    });
+    const conversations = rows.map(({ animal, ...rest }) => ({
+      ...rest,
+      animal_species: animal?.species ?? null,
+      animal_name: animal?.name ?? null,
+    }));
+    res.json({ conversations });
   } catch (e) { console.error(e); res.status(500).json({ error: 'Internal server error.' }); }
 };
 
@@ -78,9 +123,15 @@ exports.getConversationMessages = async (req, res) => {
   try {
     const fid = await getFarmerId(req.user.id);
     if (!fid) return res.status(403).json({ error: 'Farmer profile required.' });
-    const cv = await db.query('SELECT id FROM ai_conversations WHERE id = ? AND farmer_id = ?', [req.params.id, fid]);
-    if (!cv.rows[0]) return res.status(404).json({ error: 'Conversation not found.' });
-    const r = await db.query('SELECT * FROM ai_messages WHERE conversation_id = ? ORDER BY created_at ASC', [req.params.id]);
-    res.json({ messages: r.rows });
+    const cv = await prisma.aiConversation.findFirst({
+      where: { id: Number(req.params.id), farmer_id: fid },
+      select: { id: true },
+    });
+    if (!cv) return res.status(404).json({ error: 'Conversation not found.' });
+    const messages = await prisma.aiMessage.findMany({
+      where: { conversation_id: cv.id },
+      orderBy: { created_at: 'asc' },
+    });
+    res.json({ messages });
   } catch (e) { console.error(e); res.status(500).json({ error: 'Internal server error.' }); }
 };
