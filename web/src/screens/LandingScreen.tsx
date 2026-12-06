@@ -11,7 +11,6 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Button, ModalSheet } from '../components/ui';
 import { colors, elevatedShadow, radii } from '../theme/tokens';
 
@@ -33,53 +32,39 @@ interface RoleFlashcard {
 }
 
 const FEATURE_CARDS: {
-  icon: keyof typeof Ionicons.glyphMap;
   title: string;
   purpose: string;
   tint: string;
-  tintBg: string;
 }[] = [
   {
-    icon: 'paw-outline',
     title: 'Herd Tracking',
     purpose: 'Keep cattle, poultry, and goats organized in one simple list.',
     tint: '#1B5E20',
-    tintBg: '#E8F5E9',
   },
   {
-    icon: 'sparkles-outline',
     title: 'Ask AI Anytime',
     purpose: 'Get fast feeding and animal care tips day or night.',
     tint: '#15803D',
-    tintBg: '#DCFCE7',
   },
   {
-    icon: 'medkit-outline',
     title: 'Book a Vet',
     purpose: 'Find trusted animal advisors nearby and schedule farm visits.',
     tint: '#0F766E',
-    tintBg: '#CCFBF1',
   },
   {
-    icon: 'storefront-outline',
     title: 'Farm Shop',
     purpose: 'Order feed, vaccines, and farm tools straight from verified sellers.',
     tint: '#B45309',
-    tintBg: '#FEF3C7',
   },
   {
-    icon: 'book-outline',
     title: 'Care Guides',
     purpose: 'Read short guides matched to the exact animals you raise.',
     tint: '#1D4ED8',
-    tintBg: '#DBEAFE',
   },
   {
-    icon: 'briefcase-outline',
     title: 'Farm Jobs',
     purpose: 'Hire helping hands or find livestock work near your farm.',
     tint: '#6D28D9',
-    tintBg: '#EDE9FE',
   },
 ];
 
@@ -435,9 +420,7 @@ export function LandingScreen({
                     isWide ? { width: '31.8%' } : isMedium ? { width: '48.4%' } : { width: '100%' },
                   ]}
                 >
-                  <View style={[styles.flashIcon, { backgroundColor: card.tintBg }]}>
-                    <Ionicons name={card.icon} size={20} color={card.tint} />
-                  </View>
+                  <View style={[styles.flashAccentBar, { backgroundColor: card.tint }]} />
                   <Text style={styles.flashTitle}>{card.title}</Text>
                   <Text style={styles.flashPurpose}>{card.purpose}</Text>
                 </View>
@@ -925,12 +908,11 @@ const styles = StyleSheet.create({
     padding: 18,
     gap: 8,
   },
-  flashIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 11,
-    alignItems: 'center',
-    justifyContent: 'center',
+  flashAccentBar: {
+    width: 34,
+    height: 4,
+    borderRadius: 2,
+    marginBottom: 2,
   },
   flashTitle: {
     fontSize: 16,

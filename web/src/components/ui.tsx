@@ -186,7 +186,7 @@ export function StatCard({
   accentColor = colors.primaryMid,
   onPress,
 }: {
-  icon: keyof typeof Ionicons.glyphMap;
+  icon?: keyof typeof Ionicons.glyphMap;
   label: string;
   value: string | number;
   hint?: string;
@@ -195,9 +195,13 @@ export function StatCard({
 }) {
   return (
     <Card onPress={onPress} style={styles.statCard}>
-      <View style={[styles.statIconBox, { backgroundColor: `${accentColor}15` }]}>
-        <Ionicons name={icon} size={22} color={accentColor} />
-      </View>
+      {icon ? (
+        <View style={[styles.statIconBox, { backgroundColor: `${accentColor}15` }]}>
+          <Ionicons name={icon} size={22} color={accentColor} />
+        </View>
+      ) : (
+        <View style={{ width: 28, height: 4, borderRadius: 2, backgroundColor: accentColor, marginBottom: 10 }} />
+      )}
       <Text style={styles.statValue}>{value}</Text>
       <Text style={styles.statLabel}>{label}</Text>
       {hint ? <Text style={styles.statHint}>{hint}</Text> : null}
@@ -306,16 +310,18 @@ export function EmptyState({
   subtitle,
   action,
 }: {
-  icon: keyof typeof Ionicons.glyphMap;
+  icon?: keyof typeof Ionicons.glyphMap;
   title: string;
   subtitle?: string;
   action?: React.ReactNode;
 }) {
   return (
     <View style={styles.emptyBox}>
-      <View style={styles.emptyIconCircle}>
-        <Ionicons name={icon} size={32} color={colors.primaryMid} />
-      </View>
+      {icon ? (
+        <View style={styles.emptyIconCircle}>
+          <Ionicons name={icon} size={32} color={colors.primaryMid} />
+        </View>
+      ) : null}
       <Text style={styles.emptyTitle}>{title}</Text>
       {subtitle ? <Text style={styles.emptySub}>{subtitle}</Text> : null}
       {action ? <View style={{ marginTop: 14 }}>{action}</View> : null}

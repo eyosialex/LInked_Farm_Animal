@@ -9,7 +9,6 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
 import {
@@ -197,7 +196,6 @@ export function DashboardScreen({
                 ) : null}
                 {unreadNotifications > 0 ? (
                   <Pressable onPress={() => onNavigate('notifications')} style={styles.alertChip}>
-                    <Ionicons name="notifications" size={12} color="#FEF3C7" />
                     <Text style={styles.alertChipText}>{unreadNotifications} new alerts</Text>
                   </Pressable>
                 ) : null}
@@ -214,7 +212,6 @@ export function DashboardScreen({
 
         {/* Quick AI Search Input */}
         <View style={styles.promptBox}>
-          <Ionicons name="sparkles" size={18} color={colors.primaryMid} />
           <TextInput
             style={styles.promptInput}
             placeholder="Ask about animal symptoms, feed rations, breeding, or farm care..."
@@ -223,7 +220,7 @@ export function DashboardScreen({
             onChangeText={setQuickPrompt}
             onSubmitEditing={() => handleQuickPrompt()}
           />
-          <Button label="Ask AI" size="sm" icon="send" onPress={() => handleQuickPrompt()} />
+          <Button label="Ask AI" size="sm" onPress={() => handleQuickPrompt()} />
         </View>
 
         {/* Quick Topic Chips + Direct Shortcuts */}
@@ -239,20 +236,16 @@ export function DashboardScreen({
           <View style={styles.quickNavRow}>
             {user?.role === 'farmer' ? (
               <Pressable onPress={() => onNavigate('animals')} style={styles.quickNavBtn}>
-                <Ionicons name="add-circle-outline" size={15} color="#FFFFFF" />
                 <Text style={styles.quickNavText}>Animals</Text>
               </Pressable>
             ) : null}
             <Pressable onPress={() => onNavigate('advisors')} style={styles.quickNavBtn}>
-              <Ionicons name="medkit-outline" size={15} color="#FFFFFF" />
               <Text style={styles.quickNavText}>Book Vet</Text>
             </Pressable>
             <Pressable onPress={() => onNavigate('marketplace')} style={styles.quickNavBtn}>
-              <Ionicons name="cart-outline" size={15} color="#FFFFFF" />
               <Text style={styles.quickNavText}>Shop</Text>
             </Pressable>
             <Pressable onPress={() => onNavigate('learning')} style={styles.quickNavBtn}>
-              <Ionicons name="newspaper-outline" size={15} color="#FFFFFF" />
               <Text style={styles.quickNavText}>Guides</Text>
             </Pressable>
           </View>
@@ -266,7 +259,6 @@ export function DashboardScreen({
           {/* Pending Animal Access Banner for Farmers */}
           {user?.role === 'farmer' && pendingAccessBookings.length > 0 ? (
             <Pressable onPress={() => onNavigate('advisors')} style={styles.actionBanner}>
-              <Ionicons name="shield-half-outline" size={20} color={colors.warning} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.actionBannerTitle}>
                   {pendingAccessBookings.length} vet visit request(s) asking for animal status permission
@@ -288,21 +280,18 @@ export function DashboardScreen({
             {user?.role === 'farmer' ? (
               <>
                 <StatCard
-                  icon="business-outline"
                   label="Farms"
                   value={farms.length}
                   hint="Registered properties"
                   onPress={() => onNavigate('farms')}
                 />
                 <StatCard
-                  icon="paw-outline"
                   label="Total Livestock"
                   value={animals.length}
                   hint={`${animals.filter((a) => a.status === 'active').length} healthy`}
                   onPress={() => onNavigate('animals')}
                 />
                 <StatCard
-                  icon="medkit-outline"
                   label="Care Watch"
                   value={attentionAnimals.length}
                   hint={attentionAnimals.length > 0 ? 'Sick or pregnant' : 'All herd stable'}
@@ -310,7 +299,6 @@ export function DashboardScreen({
                   onPress={() => onNavigate('animals')}
                 />
                 <StatCard
-                  icon="calendar-outline"
                   label="Vet Visits"
                   value={bookings.length}
                   hint={`${bookings.filter((b) => b.status === 'pending').length} pending`}
@@ -320,7 +308,6 @@ export function DashboardScreen({
               </>
             ) : user?.role === 'admin' ? (
               <StatCard
-                icon="shield-checkmark-outline"
                 label="Admin Console"
                 value="Manage"
                 hint="Users, guides & activity"
@@ -330,7 +317,6 @@ export function DashboardScreen({
             ) : null}
 
             <StatCard
-              icon="storefront-outline"
               label="Marketplace"
               value={products.length}
               hint="Feed & farm supplies"
@@ -338,7 +324,6 @@ export function DashboardScreen({
               onPress={() => onNavigate('marketplace')}
             />
             <StatCard
-              icon="briefcase-outline"
               label="Open Jobs"
               value={jobs.length}
               hint="Farm opportunities"
@@ -347,7 +332,6 @@ export function DashboardScreen({
             />
             {user ? (
               <StatCard
-                icon="receipt-outline"
                 label="My Orders"
                 value={orders.length}
                 hint={`${orders.filter((o) => o.status === 'pending').length} active`}
@@ -375,7 +359,6 @@ export function DashboardScreen({
                 />
                 {animals.length === 0 ? (
                   <EmptyState
-                    icon="paw-outline"
                     title="No animals registered yet"
                     subtitle="Add a farm and register your cattle, sheep, goats, or poultry."
                     action={
@@ -539,7 +522,6 @@ export function DashboardScreen({
               />
               {products.length === 0 ? (
                 <EmptyState
-                  icon="storefront-outline"
                   title="No products listed yet"
                   subtitle="Feed, medicines, and farm supplies will appear here."
                 />
@@ -577,7 +559,7 @@ export function DashboardScreen({
                 }
               />
               {jobs.length === 0 ? (
-                <EmptyState icon="briefcase-outline" title="No open jobs right now" />
+                <EmptyState title="No open jobs right now" />
               ) : (
                 <View style={{ gap: 10 }}>
                   {jobs.slice(0, 4).map((j) => (

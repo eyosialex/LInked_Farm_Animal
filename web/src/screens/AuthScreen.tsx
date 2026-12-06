@@ -6,10 +6,8 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  useWindowDimensions,
   View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { Button, ErrorBanner, Input, ModalSheet } from '../components/ui';
@@ -18,10 +16,38 @@ import { colors, elevatedShadow, radii } from '../theme/tokens';
 const LOGO = require('../../assets/linkedfarm-logo.jpg');
 
 const ROLES = [
-  { id: 'farmer', label: 'Farmer', icon: 'leaf-outline' as const, desc: 'Manage farms & animals' },
-  { id: 'advisor', label: 'Vet / Advisor', icon: 'medkit-outline' as const, desc: 'Offer farm visits' },
-  { id: 'seller', label: 'Seller', icon: 'storefront-outline' as const, desc: 'Sell feed & supplies' },
-  { id: 'worker', label: 'Farm Worker', icon: 'hammer-outline' as const, desc: 'Find farm work' },
+  {
+    id: 'farmer',
+    label: 'Farmer',
+    desc: 'Manage farms & animals',
+    accent: '#15803D',
+    softBg: '#F0FDF4',
+    heroBg: '#0F2417',
+  },
+  {
+    id: 'advisor',
+    label: 'Vet / Advisor',
+    desc: 'Offer farm visits',
+    accent: '#0F766E',
+    softBg: '#F0FDFA',
+    heroBg: '#0F292E',
+  },
+  {
+    id: 'seller',
+    label: 'Seller',
+    desc: 'Sell feed & supplies',
+    accent: '#B45309',
+    softBg: '#FFFBEB',
+    heroBg: '#0F2417',
+  },
+  {
+    id: 'worker',
+    label: 'Farm Worker',
+    desc: 'Find farm work',
+    accent: '#6D28D9',
+    softBg: '#F5F3FF',
+    heroBg: '#0F2417',
+  },
 ];
 
 export function AuthScreen({
@@ -39,8 +65,6 @@ export function AuthScreen({
   initialExplorePrompt?: boolean;
   onClearExplorePrompt?: () => void;
 }) {
-  const { width } = useWindowDimensions();
-  const isWide = width >= 640;
   const { login, register, error, clearError } = useAuth();
   const { showToast } = useToast();
 
@@ -114,142 +138,177 @@ export function AuthScreen({
     }
   };
 
+  const activeRoleTheme =
+    mode === 'register'
+      ? ROLES.find((r) => r.id === role) || ROLES[0]
+      : ROLES[0];
+
   return (
-    <ScrollView
-      style={styles.page}
-      contentContainerStyle={[styles.scrollContent, isWide && styles.scrollWide]}
-    >
-      <View style={styles.container}>
-        {onBackToLanding ? (
-          <Pressable onPress={onBackToLanding} style={styles.backToLandingBtn}>
-            <Ionicons name="arrow-back" size={16} color={colors.primary} />
-            <Text style={styles.backToLandingText}>Back to Home</Text>
+    <View style={styles.root}>
+      {/* Consistent Top Bar matching LandingScreen */}
+      <View style={styles.topNav}>
+        <View style={styles.topNavInner}>
+          <Pressable
+            onPress={onBackToLanding}
+            style={styles.navBrand}
+          >
+            <View style={styles.navLogoBox}>
+              <Image source={LOGO} style={styles.navLogoImg} resizeMode="contain" />
+            </View>
+            <Text style={styles.navBrandTitle}>LinkedFarm</Text>
           </Pressable>
-        ) : null}
 
-        <View style={styles.card}>
-          {/* Compact Brand Header */}
-          <View style={styles.brandHeader}>
-            <View style={styles.logoCard}>
-              <Image source={LOGO} style={styles.logoImage} resizeMode="contain" />
-            </View>
-            <View>
-              <Text style={styles.brandName}>LinkedFarm</Text>
-              <Text style={styles.brandTag}>Smart Farm & Livestock Care</Text>
-            </View>
-          </View>
-
-          <View style={styles.tabSwitch}>
-            <Pressable
-              onPress={() => switchMode('login')}
-              style={[styles.tabBtn, mode === 'login' && styles.tabBtnActive]}
-            >
-              <Text style={[styles.tabText, mode === 'login' && styles.tabTextActive]}>
-                Sign In
-              </Text>
-            </Pressable>
-            <Pressable
-              onPress={() => switchMode('register')}
-              style={[styles.tabBtn, mode === 'register' && styles.tabBtnActive]}
-            >
-              <Text style={[styles.tabText, mode === 'register' && styles.tabTextActive]}>
-                Create Account
-              </Text>
-            </Pressable>
-          </View>
-
-          <Text style={styles.formHeading}>
-            {mode === 'login' ? 'Welcome back' : 'Create your account'}
-          </Text>
-          <Text style={styles.formSub}>
-            {mode === 'login'
-              ? 'Sign in to continue to LinkedFarm.'
-              : 'Pick your role to get started.'}
-          </Text>
-
-          <ErrorBanner message={error} />
-
-          {mode === 'register' ? (
-            <Input
-              label="Full Name"
-              icon="person-outline"
-              placeholder="e.g. Abebe Kebede"
-              autoComplete="name"
-              value={fullName}
-              onChangeText={setFullName}
+          <View style={styles.navActions}>
+            {onBackToLanding ? (
+              <Button
+                label="← Back to Home"
+                variant="ghost"
+                size="sm"
+                onPress={onBackToLanding}
+              />
+            ) : null}
+            <Button
+              label={mode === 'login' ? 'Create Account' : 'Sign In'}
+              variant="secondary"
+              size="sm"
+              onPress={() => switchMode(mode === 'login' ? 'register' : 'login')}
             />
-          ) : null}
-
-          <Input
-            label="Email"
-            icon="mail-outline"
-            placeholder="you@example.com"
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoComplete="email"
-            value={email}
-            onChangeText={setEmail}
-          />
-
-          {mode === 'register' ? (
-            <Input
-              label="Phone Number"
-              icon="call-outline"
-              placeholder="+251 911 000 000"
-              keyboardType="phone-pad"
-              autoComplete="tel"
-              value={phone}
-              onChangeText={setPhone}
-            />
-          ) : null}
-
-          <Input
-            label="Password"
-            icon="lock-closed-outline"
-            placeholder="At least 6 characters"
-            secureTextEntry
-            autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-            value={password}
-            onChangeText={setPassword}
-            onSubmitEditing={handleSubmit}
-          />
-
-          {mode === 'register' ? (
-            <View style={{ marginBottom: 16 }}>
-              <Text style={styles.roleLabel}>I am a:</Text>
-              <View style={styles.roleGrid}>
-                {ROLES.map((r) => {
-                  const selected = role === r.id;
-                  return (
-                    <Pressable
-                      key={r.id}
-                      onPress={() => setRole(r.id)}
-                      style={[styles.roleCard, selected && styles.roleCardSelected]}
-                    >
-                      <Ionicons
-                        name={r.icon}
-                        size={18}
-                        color={selected ? colors.primary : colors.textSecondary}
-                      />
-                      <Text style={[styles.roleTitle, selected && styles.roleTitleSelected]}>
-                        {r.label}
-                      </Text>
-                      <Text style={styles.roleDesc}>{r.desc}</Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </View>
-          ) : null}
-
-          <Button
-            label={mode === 'login' ? 'Sign In' : 'Create Account'}
-            size="lg"
-            loading={submitting}
-            onPress={handleSubmit}
-          />
+          </View>
         </View>
       </View>
+
+      <ScrollView
+        style={styles.page}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Matching Dark Forest Header Band */}
+        <View style={[styles.headerBand, { backgroundColor: activeRoleTheme.heroBg }]}>
+          <View style={styles.headerBandInner}>
+            <Text style={styles.headerKicker}>
+              {mode === 'login'
+                ? 'MEMBER SIGN IN'
+                : `JOIN AS ${activeRoleTheme.label.toUpperCase()}`}
+            </Text>
+            <Text style={styles.headerTitle}>
+              {mode === 'login'
+                ? 'Welcome back to LinkedFarm'
+                : 'Create your LinkedFarm account'}
+            </Text>
+          </View>
+        </View>
+
+        {/* Centered Auth Card overlapping the Header Band */}
+        <View style={styles.cardWrap}>
+          <View style={styles.card}>
+            <View style={[styles.cardAccentBar, { backgroundColor: activeRoleTheme.accent }]} />
+
+            <View style={styles.tabSwitch}>
+              <Pressable
+                onPress={() => switchMode('login')}
+                style={[styles.tabBtn, mode === 'login' && styles.tabBtnActive]}
+              >
+                <Text style={[styles.tabText, mode === 'login' && styles.tabTextActive]}>
+                  Sign In
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={() => switchMode('register')}
+                style={[styles.tabBtn, mode === 'register' && styles.tabBtnActive]}
+              >
+                <Text style={[styles.tabText, mode === 'register' && styles.tabTextActive]}>
+                  Create Account
+                </Text>
+              </Pressable>
+            </View>
+
+            <ErrorBanner message={error} />
+
+            {mode === 'register' ? (
+              <Input
+                label="Full Name"
+                placeholder="e.g. Abebe Kebede"
+                autoComplete="name"
+                value={fullName}
+                onChangeText={setFullName}
+              />
+            ) : null}
+
+            <Input
+              label="Email"
+              placeholder="you@example.com"
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoComplete="email"
+              value={email}
+              onChangeText={setEmail}
+            />
+
+            {mode === 'register' ? (
+              <Input
+                label="Phone Number"
+                placeholder="+251 911 000 000"
+                keyboardType="phone-pad"
+                autoComplete="tel"
+                value={phone}
+                onChangeText={setPhone}
+              />
+            ) : null}
+
+            <Input
+              label="Password"
+              placeholder="At least 6 characters"
+              secureTextEntry
+              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+              value={password}
+              onChangeText={setPassword}
+              onSubmitEditing={handleSubmit}
+            />
+
+            {mode === 'register' ? (
+              <View style={{ marginBottom: 18 }}>
+                <Text style={styles.roleLabel}>I am a:</Text>
+                <View style={styles.roleGrid}>
+                  {ROLES.map((r) => {
+                    const selected = role === r.id;
+                    return (
+                      <Pressable
+                        key={r.id}
+                        onPress={() => setRole(r.id)}
+                        style={[
+                          styles.roleCard,
+                          selected && {
+                            borderColor: r.accent,
+                            backgroundColor: r.softBg,
+                          },
+                        ]}
+                      >
+                        <View style={[styles.roleAccentDot, { backgroundColor: r.accent }]} />
+                        <Text
+                          style={[
+                            styles.roleTitle,
+                            selected && { color: r.accent },
+                          ]}
+                        >
+                          {r.label}
+                        </Text>
+                        <Text style={styles.roleDesc}>{r.desc}</Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </View>
+            ) : null}
+
+            <Button
+              label={mode === 'login' ? 'Sign In' : 'Create Account'}
+              size="lg"
+              loading={submitting}
+              onPress={handleSubmit}
+            />
+          </View>
+        </View>
+      </ScrollView>
 
       <ModalSheet
         visible={exploreModalOpen}
@@ -279,92 +338,118 @@ export function AuthScreen({
           </View>
         </View>
       </ModalSheet>
-    </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  page: {
+  root: {
     flex: 1,
     backgroundColor: colors.bg,
   },
+  topNav: {
+    backgroundColor: colors.surface,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  topNavInner: {
+    width: '100%',
+    maxWidth: 1120,
+    alignSelf: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  navBrand: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    ...(Platform.OS === 'web' ? ({ cursor: 'pointer' } as any) : {}),
+  },
+  navLogoBox: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    backgroundColor: '#000000',
+    borderWidth: 1,
+    borderColor: colors.primary,
+    overflow: 'hidden',
+    padding: 3,
+  },
+  navLogoImg: {
+    width: '100%',
+    height: '100%',
+  },
+  navBrandTitle: {
+    fontSize: 17,
+    fontWeight: '800',
+    color: colors.text,
+  },
+  navActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  page: {
+    flex: 1,
+  },
   scrollContent: {
-    padding: 16,
-    minHeight: '100%' as any,
-    justifyContent: 'center',
+    flexGrow: 1,
+    paddingBottom: 40,
   },
-  scrollWide: {
-    padding: 32,
+  headerBand: {
+    paddingTop: 32,
+    paddingBottom: 74,
+    paddingHorizontal: 20,
   },
-  container: {
+  headerBandInner: {
     width: '100%',
     maxWidth: 480,
     alignSelf: 'center',
-    gap: 12,
-  },
-  backToLandingBtn: {
-    alignSelf: 'flex-start',
-    flexDirection: 'row',
-    alignItems: 'center',
     gap: 6,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: radii.pill,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    ...(Platform.OS === 'web' ? ({ cursor: 'pointer' } as any) : {}),
   },
-  backToLandingText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: colors.primary,
+  headerKicker: {
+    color: '#86EFAC',
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 1,
+  },
+  headerTitle: {
+    color: '#FFFFFF',
+    fontSize: 26,
+    fontWeight: '800',
+    lineHeight: 33,
+  },
+  cardWrap: {
+    width: '100%',
+    maxWidth: 480,
+    alignSelf: 'center',
+    paddingHorizontal: 16,
+    marginTop: -46,
   },
   card: {
     borderRadius: radii.xl,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: 28,
+    padding: 26,
+    overflow: 'hidden',
     ...elevatedShadow,
   },
-  brandHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    marginBottom: 20,
-  },
-  logoCard: {
-    width: 48,
-    height: 48,
-    borderRadius: 12,
-    backgroundColor: '#000000',
-    borderWidth: 1,
-    borderColor: '#1B5E20',
-    overflow: 'hidden',
-    padding: 4,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  logoImage: {
-    width: '100%',
-    height: '100%',
-  },
-  brandName: {
-    fontSize: 19,
-    fontWeight: '800',
-    color: colors.text,
-  },
-  brandTag: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.primary,
+  cardAccentBar: {
+    height: 4,
+    width: 44,
+    borderRadius: 2,
+    marginBottom: 16,
   },
   tabSwitch: {
     flexDirection: 'row',
     backgroundColor: colors.surfaceMuted,
     padding: 4,
-    borderRadius: radii.md,
+    borderRadius: radii.pill,
     marginBottom: 20,
     borderWidth: 1,
     borderColor: colors.border,
@@ -372,38 +457,24 @@ const styles = StyleSheet.create({
   tabBtn: {
     flex: 1,
     paddingVertical: 9,
-    borderRadius: radii.sm,
+    borderRadius: radii.pill,
     alignItems: 'center',
     ...(Platform.OS === 'web' ? ({ cursor: 'pointer' } as any) : {}),
   },
   tabBtnActive: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
+    backgroundColor: colors.primaryMid,
   },
   tabText: {
     fontSize: 13,
-    fontWeight: '600',
-    color: colors.textMuted,
+    fontWeight: '700',
+    color: colors.textSecondary,
   },
   tabTextActive: {
-    color: colors.primary,
-    fontWeight: '700',
-  },
-  formHeading: {
-    fontSize: 22,
-    fontWeight: '800',
-    color: colors.text,
-  },
-  formSub: {
-    fontSize: 13,
-    color: colors.textMuted,
-    marginTop: 4,
-    marginBottom: 18,
+    color: '#FFFFFF',
   },
   roleLabel: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '700',
     color: colors.textSecondary,
     marginBottom: 8,
   },
@@ -415,25 +486,24 @@ const styles = StyleSheet.create({
   roleCard: {
     width: '48%',
     flexGrow: 1,
-    padding: 10,
+    padding: 12,
     borderRadius: radii.md,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surfaceMuted,
-    gap: 3,
+    gap: 4,
     ...(Platform.OS === 'web' ? ({ cursor: 'pointer' } as any) : {}),
   },
-  roleCardSelected: {
-    borderColor: colors.primaryMid,
-    backgroundColor: colors.primarySoft,
+  roleAccentDot: {
+    width: 24,
+    height: 3,
+    borderRadius: 2,
+    marginBottom: 2,
   },
   roleTitle: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '800',
     color: colors.text,
-  },
-  roleTitleSelected: {
-    color: colors.primary,
   },
   roleDesc: {
     fontSize: 11,
