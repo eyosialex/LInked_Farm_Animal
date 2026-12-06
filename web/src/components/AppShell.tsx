@@ -138,7 +138,6 @@ export function AppShell({
                       ];
                     }}
                   >
-                    <View style={[styles.navDash, active && styles.navDashActive]} />
                     <Text style={[styles.navLabel, active && styles.navLabelActive]}>
                       {item.label}
                     </Text>
@@ -241,7 +240,6 @@ export function AppShell({
                   onPress={() => onNavigate(item.id)}
                   style={[styles.bottomItem, active && styles.bottomItemActive]}
                 >
-                  <View style={[styles.bottomDash, active && styles.bottomDashActive]} />
                   <Text style={[styles.bottomLabel, active && styles.bottomLabelActive]}>
                     {item.label}
                   </Text>
@@ -334,16 +332,6 @@ const styles = StyleSheet.create({
   },
   navItemActive: {
     backgroundColor: colors.sidebarActive,
-  },
-  navDash: {
-    width: 14,
-    height: 2.5,
-    borderRadius: 2,
-    backgroundColor: 'rgba(255, 255, 255, 0.28)',
-  },
-  navDashActive: {
-    width: 18,
-    backgroundColor: '#86EFAC',
   },
   navLabel: {
     flex: 1,
@@ -489,17 +477,6 @@ const styles = StyleSheet.create({
   },
   bottomItemActive: {
     backgroundColor: colors.primarySoft,
-  },
-  bottomDash: {
-    width: 12,
-    height: 2,
-    borderRadius: 1,
-    backgroundColor: colors.borderStrong,
-    marginBottom: 2,
-  },
-  bottomDashActive: {
-    width: 18,
-    backgroundColor: colors.primaryMid,
   },
   bottomLabel: {
     fontSize: 11,

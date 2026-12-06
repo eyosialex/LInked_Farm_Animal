@@ -171,7 +171,7 @@ export function StatCard({
   label,
   value,
   hint,
-  accentColor = colors.primaryMid,
+  accentColor: _accentColor,
   onPress,
 }: {
   icon?: string;
@@ -183,7 +183,6 @@ export function StatCard({
 }) {
   return (
     <Card onPress={onPress} style={styles.statCard}>
-      <View style={{ width: 28, height: 4, borderRadius: 2, backgroundColor: accentColor, marginBottom: 10 }} />
       <Text style={styles.statValue}>{value}</Text>
       <Text style={styles.statLabel}>{label}</Text>
       {hint ? <Text style={styles.statHint}>{hint}</Text> : null}

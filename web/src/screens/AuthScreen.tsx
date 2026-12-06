@@ -163,8 +163,6 @@ export function AuthScreen({
           </View>
 
           <View style={styles.card}>
-            <View style={styles.cardAccentBar} />
-
             <View style={styles.tabSwitch}>
               <Pressable
                 onPress={() => switchMode('login')}
@@ -239,12 +237,6 @@ export function AuthScreen({
                         onPress={() => setRole(r.id)}
                         style={[styles.roleCard, selected && styles.roleCardSelected]}
                       >
-                        <View
-                          style={[
-                            styles.roleAccentDot,
-                            selected && styles.roleAccentDotSelected,
-                          ]}
-                        />
                         <Text
                           style={[
                             styles.roleTitle,
@@ -405,13 +397,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     ...elevatedShadow,
   },
-  cardAccentBar: {
-    height: 4,
-    width: 44,
-    borderRadius: 2,
-    backgroundColor: colors.primaryMid,
-    marginBottom: 16,
-  },
   tabSwitch: {
     flexDirection: 'row',
     backgroundColor: colors.surfaceMuted,
@@ -464,16 +449,6 @@ const styles = StyleSheet.create({
   roleCardSelected: {
     borderColor: colors.primaryMid,
     backgroundColor: colors.primaryTint,
-  },
-  roleAccentDot: {
-    width: 24,
-    height: 3,
-    borderRadius: 2,
-    backgroundColor: colors.borderStrong,
-    marginBottom: 2,
-  },
-  roleAccentDotSelected: {
-    backgroundColor: colors.primaryMid,
   },
   roleTitle: {
     fontSize: 13,
