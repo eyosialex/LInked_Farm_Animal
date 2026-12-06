@@ -198,7 +198,7 @@ function CarouselDotsBar({
 
 const FEATURE_INTERVAL_MS = 3200;
 const ROLE_INTERVAL_MS = 4500;
-const WORKFLOW_INTERVAL_MS = 2000;
+const WORKFLOW_INTERVAL_MS = 4500;
 
 export function LandingScreen({
   onGoToAuth,
@@ -343,7 +343,7 @@ export function LandingScreen({
     return () => clearTimeout(timer);
   }, [selectedRole, rolePaused]);
 
-  // Auto-advance 360-degree Rotating 4-Step Workflow Cards every 2s
+  // Auto-advance opposite 360-degree rotating 4-step Workflow cards
   useEffect(() => {
     stepFade.setValue(0.4);
     stepScale.setValue(0.95);
@@ -351,13 +351,13 @@ export function LandingScreen({
     Animated.parallel([
       Animated.timing(stepRot, {
         toValue: 360,
-        duration: 750,
+        duration: 1400,
         easing: Easing.out(Easing.cubic),
         useNativeDriver: USE_NATIVE_DRIVER,
       }),
       Animated.timing(stepFade, {
         toValue: 1,
-        duration: 450,
+        duration: 600,
         easing: Easing.out(Easing.cubic),
         useNativeDriver: USE_NATIVE_DRIVER,
       }),
@@ -417,9 +417,13 @@ export function LandingScreen({
     inputRange: [-6, 0, 6],
     outputRange: ['-6deg', '0deg', '6deg'],
   });
-  const stepRotateStr = stepRot.interpolate({
+  const stepRotateLeftStr = stepRot.interpolate({
     inputRange: [0, 360],
     outputRange: ['0deg', '360deg'],
+  });
+  const stepRotateRightStr = stepRot.interpolate({
+    inputRange: [0, 360],
+    outputRange: ['0deg', '-360deg'],
   });
 
   const roleData = ROLE_SHOWCASES[selectedRole];
@@ -596,8 +600,6 @@ export function LandingScreen({
             <View style={styles.sectionHeaderSpread}>
               <View style={styles.sectionIntroCompact}>
                 <Text style={styles.sectionKicker}>ROLES</Text>
-                <Text style={styles.sectionHeading}>Farmers & Advisors</Text>
-                <Text style={styles.sectionLead}>Tap a card to switch.</Text>
               </View>
 
               <View style={styles.roleTabs}>
@@ -731,18 +733,21 @@ export function LandingScreen({
               </View>
             </View>
 
-            {/* 360-degree Rotating Dual Step Cards */}
-            <Animated.View
-              style={[
-                styles.revealPair,
-                isWide && styles.revealPairWide,
-                {
-                  opacity: stepFade,
-                  transform: [{ perspective: 1200 }, { scale: stepScale }, { rotateY: stepRotateStr }],
-                },
-              ]}
-            >
-              <View style={styles.stepCardLeft}>
+            {/* Opposite 360-degree Rotating Dual Step Cards */}
+            <View style={[styles.revealPair, isWide && styles.revealPairWide]}>
+              <Animated.View
+                style={[
+                  styles.stepCardLeft,
+                  {
+                    opacity: stepFade,
+                    transform: [
+                      { perspective: 1200 },
+                      { scale: stepScale },
+                      { rotateY: stepRotateLeftStr },
+                    ],
+                  },
+                ]}
+              >
                 <Text style={styles.revealKicker}>{stepData.kicker}</Text>
                 <Text style={styles.stepMainTitle}>{stepData.title}</Text>
                 <View style={styles.stepRoleSubBox}>
@@ -753,9 +758,21 @@ export function LandingScreen({
                   <Text style={styles.stepPaneTag}>VET / ADVISOR</Text>
                   <Text style={styles.stepPaneText}>{stepData.advisor}</Text>
                 </View>
-              </View>
+              </Animated.View>
 
-              <View style={styles.revealRightCard}>
+              <Animated.View
+                style={[
+                  styles.revealRightCard,
+                  {
+                    opacity: stepFade,
+                    transform: [
+                      { perspective: 1200 },
+                      { scale: stepScale },
+                      { rotateY: stepRotateRightStr },
+                    ],
+                  },
+                ]}
+              >
                 <Text style={styles.revealKicker}>SUMMARY</Text>
                 <View style={styles.revealPointsList}>
                   {stepData.highlights.map((h) => (
@@ -773,8 +790,8 @@ export function LandingScreen({
                 >
                   <Text style={styles.stepNextBtnText}>Next</Text>
                 </Pressable>
-              </View>
-            </Animated.View>
+              </Animated.View>
+            </View>
           </View>
         </View>
 
