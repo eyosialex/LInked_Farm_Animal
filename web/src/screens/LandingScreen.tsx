@@ -41,69 +41,69 @@ interface RoleShowcaseItem {
 
 const FEATURE_CARDS: FeatureDeckItem[] = [
   {
-    tag: 'LIVESTOCK',
-    title: 'Herd Tracking',
-    purpose: 'Keep cattle, poultry, and goats organized in one simple list.',
+    tag: 'HERD',
+    title: 'Animals',
+    purpose: 'Track cattle, poultry, and goats.',
   },
   {
-    tag: 'SMART CARE',
-    title: 'Ask AI Anytime',
-    purpose: 'Get fast feeding and animal care tips day or night.',
+    tag: 'CARE',
+    title: 'Assistant',
+    purpose: 'Instant AI feeding and health tips.',
   },
   {
-    tag: 'SPECIALISTS',
-    title: 'Book a Vet',
-    purpose: 'Find trusted animal advisors nearby and schedule farm visits.',
+    tag: 'VETS',
+    title: 'Advisors',
+    purpose: 'Book verified vets near your farm.',
   },
   {
-    tag: 'SUPPLIES',
-    title: 'Farm Shop',
-    purpose: 'Order feed, vaccines, and farm tools straight from verified sellers.',
+    tag: 'SHOP',
+    title: 'Marketplace',
+    purpose: 'Order feed, medicine, and tools.',
   },
   {
-    tag: 'GUIDES',
-    title: 'Care Guides',
-    purpose: 'Read short guides matched to the exact animals you raise.',
+    tag: 'LEARN',
+    title: 'Guides',
+    purpose: 'Short articles matched to your herd.',
   },
   {
-    tag: 'FARM WORK',
-    title: 'Farm Jobs',
-    purpose: 'Hire helping hands or find livestock work near your farm.',
+    tag: 'WORK',
+    title: 'Jobs',
+    purpose: 'Hire farm hands or find work.',
   },
 ];
 
 const ROLE_SHOWCASES: Record<AudienceKey, RoleShowcaseItem> = {
   farmer: {
     key: 'farmer',
-    kicker: 'FOR FARMERS',
-    modeBadge: 'FARMER',
-    headline: 'Farmer Mode',
-    line1: 'Track every animal, feed log, and health check in one calm place.',
-    line2: 'Ask AI anytime or book a nearby vet and approve record access with one tap.',
-    rightTag: 'WHAT YOU GET',
-    rightTitle: 'Complete Farm Control',
+    kicker: 'FARMER',
+    modeBadge: 'HERD',
+    headline: 'Farmer',
+    line1: 'Log vaccinations, meals, and herd health daily.',
+    line2: 'Get AI help and book trusted vets fast.',
+    rightTag: 'BENEFITS',
+    rightTitle: 'Highlights',
     points: [
-      { num: '01', text: 'Organize farms, breeds, vaccinations, and breeding logs' },
-      { num: '02', text: 'Instant AI help plus local vet booking whenever needed' },
-      { num: '03', text: 'Approve or hide animal history before any vet visits' },
+      { num: '01', text: 'Cattle, goat, and poultry logs' },
+      { num: '02', text: 'Instant AI feeding advice' },
+      { num: '03', text: 'One-tap record sharing control' },
     ],
     cta: 'Start as Farmer',
   },
   advisor: {
     key: 'advisor',
-    kicker: 'FOR VETS & ADVISORS',
-    modeBadge: 'ADVISOR',
-    headline: 'Advisor Mode',
-    line1: 'Focus cleanly on farm visit requests, bookings, and animal care notes.',
-    line2: 'Publish short practical guides that automatically reach farmers raising those species.',
-    rightTag: 'WHAT YOU GET',
-    rightTitle: 'Dedicated Visit Workspace',
+    kicker: 'ADVISOR',
+    modeBadge: 'VETS',
+    headline: 'Advisor',
+    line1: 'Manage farm visit requests in one queue.',
+    line2: 'Reach farmers raising the species you treat.',
+    rightTag: 'BENEFITS',
+    rightTitle: 'Highlights',
     points: [
-      { num: '01', text: 'Accept bookings and manage scheduled farm visits cleanly' },
-      { num: '02', text: 'Read farmer-approved animal status before you travel out' },
-      { num: '03', text: 'Post helpful articles that notify matching local farmers' },
+      { num: '01', text: 'Clean client visit scheduling' },
+      { num: '02', text: 'Read approved animal logs early' },
+      { num: '03', text: 'Publish species care guides' },
     ],
-    cta: 'Join as Vet / Advisor',
+    cta: 'Join as Advisor',
   },
 };
 
@@ -111,58 +111,96 @@ const WORKFLOW_CARDS = [
   {
     num: '01',
     kicker: 'STEP 01',
-    title: 'Join Free',
-    farmer: 'Sign up and add your farm and animals in two minutes.',
-    advisor: 'Sign up and list your veterinary specialty and service area.',
+    title: 'Register',
+    farmer: 'Create your farm and add herd count.',
+    advisor: 'Verify specialty, rates, and region.',
     highlights: [
-      { num: '01', text: 'Choose Farmer, Vet / Advisor, Seller, or Worker' },
-      { num: '02', text: 'Simple profile setup built for mobile and desktop' },
-      { num: '03', text: 'Your workspace adapts automatically to your role' },
+      { num: '01', text: 'Role-tailored dashboard setup' },
+      { num: '02', text: 'Works smoothly on phone or desktop' },
+      { num: '03', text: 'Ready to use in minutes' },
     ],
   },
   {
     num: '02',
     kicker: 'STEP 02',
-    title: 'Get Answers Fast',
-    farmer: 'Ask AI anytime for feed or symptoms, or browse local vets.',
-    advisor: 'Receive clear, organized visit requests from nearby farms.',
+    title: 'Consult',
+    farmer: 'Chat with AI or request a nearby vet.',
+    advisor: 'Review bookings and confirm visits.',
     highlights: [
-      { num: '01', text: '24/7 AI answers tailored to livestock care' },
-      { num: '02', text: 'Browse verified vets by location and specialty' },
-      { num: '03', text: 'Book visits in just a few taps' },
+      { num: '01', text: '24/7 livestock AI support' },
+      { num: '02', text: 'Verified regional advisors' },
+      { num: '03', text: 'Fast online or farm scheduling' },
     ],
   },
   {
     num: '03',
     kicker: 'STEP 03',
-    title: 'Share & Advise',
-    farmer: 'Approve animal notes safely with one tap when a vet asks.',
-    advisor: 'Review approved animal history before arriving at the farm.',
+    title: 'Inspect',
+    farmer: 'Grant temporary animal log access.',
+    advisor: 'Check history before arriving on-site.',
     highlights: [
-      { num: '01', text: 'Farmers keep full privacy control over records' },
-      { num: '02', text: 'Vets arrive prepared with animal age and health notes' },
-      { num: '03', text: 'Clear notifications keep both sides aligned' },
+      { num: '01', text: 'Private owner-approved sharing' },
+      { num: '02', text: 'Clear health and feed context' },
+      { num: '03', text: 'Direct visit status updates' },
     ],
   },
   {
     num: '04',
     kicker: 'STEP 04',
-    title: 'Grow Together',
-    farmer: 'Order trusted supplies in the shop and read tailored guides.',
-    advisor: 'Publish care guides that help more farms across the region.',
+    title: 'Supply',
+    farmer: 'Order feed and read species articles.',
+    advisor: 'Share guides with local farm owners.',
     highlights: [
-      { num: '01', text: 'Direct feed, medicine, and tool orders in one shop' },
-      { num: '02', text: 'Targeted learning articles matched to herd species' },
-      { num: '03', text: 'Open farm jobs connect skilled workers and owners' },
+      { num: '01', text: 'Feed and medicine in one shop' },
+      { num: '02', text: 'Articles matched to your animals' },
+      { num: '03', text: 'Trusted rural job hiring' },
     ],
   },
 ];
 
+function CarouselDotsBar({
+  count,
+  activeIndex,
+  onChange,
+}: {
+  count: number;
+  activeIndex: number;
+  onChange: (index: number) => void;
+}) {
+  const prev = () => onChange((activeIndex - 1 + count) % count);
+  const next = () => onChange((activeIndex + 1) % count);
+
+  return (
+    <View style={styles.carouselNavRow}>
+      <Pressable onPress={prev} style={styles.carouselCircleBtn}>
+        <View style={styles.chevronLeft} />
+      </Pressable>
+
+      <View style={styles.carouselDotsWrap}>
+        {Array.from({ length: count }).map((_, idx) => {
+          const active = idx === activeIndex;
+          return (
+            <Pressable
+              key={idx}
+              onPress={() => onChange(idx)}
+              style={[styles.carouselDot, active && styles.carouselDotActive]}
+            />
+          );
+        })}
+      </View>
+
+      <Pressable onPress={next} style={styles.carouselCircleBtn}>
+        <View style={styles.chevronRight} />
+      </Pressable>
+    </View>
+  );
+}
+
 const LIVE_PULSES = [
-  'Farmer adds a health check note',
-  'AI shares quick feeding guidance',
-  'Vet accepts a farm visit request',
-  'Feed & medicine ordered in the shop',
+  'Farmer logs herd update',
+  'AI shares feed tip',
+  'Vet accepts farm visit',
+  'Supplies ordered in shop',
 ];
 
 const FEATURE_INTERVAL_MS = 3200;
@@ -189,7 +227,7 @@ export function LandingScreen({
     workflow: 0,
   });
 
-  // Feature Deck Carousel state (Image 1 pattern)
+  // Feature Deck Carousel state
   const [activeFeature, setActiveFeature] = useState(0);
   const deckAnims = useRef(
     FEATURE_CARDS.map((_, idx) => {
@@ -204,19 +242,19 @@ export function LandingScreen({
       };
     })
   ).current;
-  const featureTimerBar = useRef(new Animated.Value(0)).current;
 
-  // Dual Reveal Role Card state (Image 2 pattern)
+  // Dual Rotating Role Cards state
   const [selectedRole, setSelectedRole] = useState<AudienceKey>('farmer');
   const [rolePaused, setRolePaused] = useState(false);
   const roleFade = useRef(new Animated.Value(1)).current;
-  const roleSlide = useRef(new Animated.Value(0)).current;
-  const roleTimerBar = useRef(new Animated.Value(0)).current;
+  const roleScale = useRef(new Animated.Value(1)).current;
+  const roleRot = useRef(new Animated.Value(0)).current;
 
-  // 4-Step Workflow state (Auto-timer + Image 2 split reveal)
+  // 4-Step Rotating Workflow Cards state
   const [activeStep, setActiveStep] = useState(0);
   const stepFade = useRef(new Animated.Value(1)).current;
-  const stepTimerBar = useRef(new Animated.Value(0)).current;
+  const stepScale = useRef(new Animated.Value(1)).current;
+  const stepRot = useRef(new Animated.Value(0)).current;
 
   const [pulseIdx, setPulseIdx] = useState(0);
   const [exploreModalOpen, setExploreModalOpen] = useState(initialExplorePrompt);
@@ -272,26 +310,14 @@ export function LandingScreen({
     return () => clearInterval(t);
   }, []);
 
-  // Auto-advance Feature Deck Carousel + continuous countdown timer bar
+  // Auto-advance Feature Deck Carousel
   useEffect(() => {
-    featureTimerBar.setValue(0);
-    const barAnim = Animated.timing(featureTimerBar, {
-      toValue: 1,
-      duration: FEATURE_INTERVAL_MS,
-      easing: Easing.linear,
-      useNativeDriver: false,
-    });
-    barAnim.start();
-
     const timer = setTimeout(() => {
       setActiveFeature((prev) => (prev + 1) % FEATURE_CARDS.length);
     }, FEATURE_INTERVAL_MS);
 
-    return () => {
-      clearTimeout(timer);
-      barAnim.stop();
-    };
-  }, [activeFeature, featureTimerBar]);
+    return () => clearTimeout(timer);
+  }, [activeFeature]);
 
   // Animate Fanned Card positions whenever activeFeature or viewport width changes
   useEffect(() => {
@@ -341,74 +367,72 @@ export function LandingScreen({
     Animated.parallel(anims).start();
   }, [activeFeature, isWide, isMedium, deckAnims]);
 
-  // Auto-advance Farmer vs Advisor Dual Reveal Card timer
+  // Auto-advance Rotating Farmer vs Advisor Cards
   useEffect(() => {
-    roleTimerBar.setValue(0);
     if (rolePaused) return;
-
-    const barAnim = Animated.timing(roleTimerBar, {
-      toValue: 1,
-      duration: ROLE_INTERVAL_MS,
-      easing: Easing.linear,
-      useNativeDriver: false,
-    });
-    barAnim.start();
-
     const timer = setTimeout(() => {
       switchAudience(selectedRole === 'farmer' ? 'advisor' : 'farmer');
     }, ROLE_INTERVAL_MS);
 
-    return () => {
-      clearTimeout(timer);
-      barAnim.stop();
-    };
-  }, [selectedRole, rolePaused, roleTimerBar]);
+    return () => clearTimeout(timer);
+  }, [selectedRole, rolePaused]);
 
-  // Auto-advance 4-Step How It Works timer
+  // Auto-advance Rotating 4-Step Workflow Cards
   useEffect(() => {
-    stepTimerBar.setValue(0);
-    const barAnim = Animated.timing(stepTimerBar, {
-      toValue: 1,
-      duration: WORKFLOW_INTERVAL_MS,
-      easing: Easing.linear,
-      useNativeDriver: false,
-    });
-    barAnim.start();
-
     stepFade.setValue(0.35);
-    Animated.timing(stepFade, {
-      toValue: 1,
-      duration: 320,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: USE_NATIVE_DRIVER,
-    }).start();
+    stepScale.setValue(0.96);
+    stepRot.setValue(activeStep % 2 === 0 ? -3 : 3);
+    Animated.parallel([
+      Animated.timing(stepFade, {
+        toValue: 1,
+        duration: 420,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: USE_NATIVE_DRIVER,
+      }),
+      Animated.spring(stepScale, {
+        toValue: 1,
+        friction: 7,
+        tension: 65,
+        useNativeDriver: USE_NATIVE_DRIVER,
+      }),
+      Animated.spring(stepRot, {
+        toValue: 0,
+        friction: 7,
+        tension: 65,
+        useNativeDriver: USE_NATIVE_DRIVER,
+      }),
+    ]).start();
 
     const timer = setTimeout(() => {
       setActiveStep((prev) => (prev + 1) % WORKFLOW_CARDS.length);
     }, WORKFLOW_INTERVAL_MS);
 
-    return () => {
-      clearTimeout(timer);
-      barAnim.stop();
-    };
-  }, [activeStep, stepFade, stepTimerBar]);
+    return () => clearTimeout(timer);
+  }, [activeStep, stepFade, stepScale, stepRot]);
 
   const switchAudience = (next: AudienceKey) => {
     if (next === selectedRole) return;
     setSelectedRole(next);
-    roleFade.setValue(0.25);
-    roleSlide.setValue(10);
+    roleFade.setValue(0.35);
+    roleScale.setValue(0.96);
+    roleRot.setValue(next === 'advisor' ? 3.5 : -3.5);
     Animated.parallel([
       Animated.timing(roleFade, {
         toValue: 1,
-        duration: 300,
+        duration: 420,
         easing: Easing.out(Easing.cubic),
         useNativeDriver: USE_NATIVE_DRIVER,
       }),
-      Animated.timing(roleSlide, {
+      Animated.spring(roleScale, {
+        toValue: 1,
+        friction: 7,
+        tension: 65,
+        useNativeDriver: USE_NATIVE_DRIVER,
+      }),
+      Animated.spring(roleRot, {
         toValue: 0,
-        duration: 300,
-        easing: Easing.out(Easing.cubic),
+        friction: 7,
+        tension: 65,
         useNativeDriver: USE_NATIVE_DRIVER,
       }),
     ]).start();
@@ -426,18 +450,13 @@ export function LandingScreen({
   const hubScale = hubPulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.07] });
   const ringScale = hubPulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.24] });
   const ringOpacity = hubPulse.interpolate({ inputRange: [0, 1], outputRange: [0.4, 0.08] });
-
-  const featureBarWidth = featureTimerBar.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['0%', '100%'],
+  const roleRotateStr = roleRot.interpolate({
+    inputRange: [-6, 0, 6],
+    outputRange: ['-6deg', '0deg', '6deg'],
   });
-  const roleBarWidth = roleTimerBar.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['0%', '100%'],
-  });
-  const stepBarWidth = stepTimerBar.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['0%', '100%'],
+  const stepRotateStr = stepRot.interpolate({
+    inputRange: [-6, 0, 6],
+    outputRange: ['-6deg', '0deg', '6deg'],
   });
 
   const roleData = ROLE_SHOWCASES[selectedRole];
@@ -464,17 +483,17 @@ export function LandingScreen({
                 <Text style={styles.navLinkText}>Features</Text>
               </Pressable>
               <Pressable onPress={() => scrollTo('roles')} style={styles.navLinkBtn}>
-                <Text style={styles.navLinkText}>Farmers & Vets</Text>
+                <Text style={styles.navLinkText}>Roles</Text>
               </Pressable>
               <Pressable onPress={() => scrollTo('workflow')} style={styles.navLinkBtn}>
-                <Text style={styles.navLinkText}>How It Works</Text>
+                <Text style={styles.navLinkText}>Steps</Text>
               </Pressable>
             </View>
           ) : null}
 
           <View style={styles.navActions}>
             <Button label="Sign In" variant="ghost" size="sm" onPress={() => onGoToAuth('login')} />
-            <Button label="Get Started" size="sm" onPress={() => onGoToAuth('register', 'farmer')} />
+            <Button label="Join" size="sm" onPress={() => onGoToAuth('register', 'farmer')} />
           </View>
         </View>
       </View>
@@ -495,17 +514,15 @@ export function LandingScreen({
             ]}
           >
             <View style={[styles.heroCopy, isWide && { flex: 1.08 }]}>
-              <Text style={styles.heroKicker}>SMART FARM & LIVESTOCK CARE</Text>
-              <Text style={styles.heroTitle}>
-                Care for your animals. Connect with trusted vets.
-              </Text>
+              <Text style={styles.heroKicker}>LINKEDFARM</Text>
+              <Text style={styles.heroTitle}>Healthy herds. Trusted vets.</Text>
               <Text style={styles.heroSubtitle}>
-                One simple app for farmers to track herds, ask AI, and buy supplies — and for vets to manage farm visits.
+                Track animals, ask AI, book vets, shop supplies.
               </Text>
 
               <View style={styles.heroCtas}>
                 <Button
-                  label="Join as Farmer"
+                  label="Farmer"
                   size="lg"
                   onPress={() => onGoToAuth('register', 'farmer')}
                 />
@@ -513,12 +530,12 @@ export function LandingScreen({
                   onPress={() => onGoToAuth('register', 'advisor')}
                   style={styles.heroSecondaryBtn}
                 >
-                  <Text style={styles.heroSecondaryText}>Join as Vet / Advisor</Text>
+                  <Text style={styles.heroSecondaryText}>Advisor</Text>
                 </Pressable>
               </View>
 
               <Pressable onPress={() => setExploreModalOpen(true)} style={styles.exploreLink}>
-                <Text style={styles.exploreLinkText}>Explore Marketplace, Vets & Jobs</Text>
+                <Text style={styles.exploreLinkText}>Explore</Text>
               </Pressable>
             </View>
 
@@ -545,8 +562,8 @@ export function LandingScreen({
                     }}
                     style={[styles.miniFlash, styles.miniFlashFarmer]}
                   >
-                    <Text style={styles.miniFlashTitle}>For Farmers</Text>
-                    <Text style={styles.miniFlashSub}>Herd, AI help & shop</Text>
+                    <Text style={styles.miniFlashTitle}>Farmers</Text>
+                    <Text style={styles.miniFlashSub}>Herds & shop</Text>
                   </Pressable>
 
                   <Pressable
@@ -556,8 +573,8 @@ export function LandingScreen({
                     }}
                     style={[styles.miniFlash, styles.miniFlashAdvisor]}
                   >
-                    <Text style={styles.miniFlashTitle}>For Vets</Text>
-                    <Text style={styles.miniFlashSub}>Visits, notes & guides</Text>
+                    <Text style={styles.miniFlashTitle}>Advisors</Text>
+                    <Text style={styles.miniFlashSub}>Visits & guides</Text>
                   </Pressable>
                 </View>
 
@@ -580,12 +597,9 @@ export function LandingScreen({
           <View style={styles.container}>
             <View style={styles.sectionHeaderSpread}>
               <View style={styles.sectionIntroCompact}>
-                <Text style={styles.sectionKicker}>WHAT YOU CAN DO</Text>
-                <Text style={styles.sectionHeading}>Built for everyday farm work</Text>
+                <Text style={styles.sectionKicker}>TOOLS</Text>
+                <Text style={styles.sectionHeading}>Features</Text>
               </View>
-              <Text style={styles.timerHint}>
-                Auto-switching ({activeFeature + 1} / {FEATURE_CARDS.length})
-              </Text>
             </View>
 
             {/* Stacked Tilted Card Deck */}
@@ -644,27 +658,13 @@ export function LandingScreen({
               })}
             </View>
 
-            {/* Auto-Timer Bar + Clickable Deck Tabs */}
+            {/* Dot-Pill Controls (< o === o o >) */}
             <View style={styles.deckFooterControls}>
-              <View style={styles.timerTrackSlim}>
-                <Animated.View style={[styles.timerFillSlim, { width: featureBarWidth }]} />
-              </View>
-              <View style={styles.deckPillsRow}>
-                {FEATURE_CARDS.map((card, idx) => {
-                  const active = idx === activeFeature;
-                  return (
-                    <Pressable
-                      key={card.title}
-                      onPress={() => setActiveFeature(idx)}
-                      style={[styles.deckPillBtn, active && styles.deckPillBtnActive]}
-                    >
-                      <Text style={[styles.deckPillText, active && styles.deckPillTextActive]}>
-                        {card.title}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
+              <CarouselDotsBar
+                count={FEATURE_CARDS.length}
+                activeIndex={activeFeature}
+                onChange={setActiveFeature}
+              />
             </View>
           </View>
         </View>
@@ -679,11 +679,9 @@ export function LandingScreen({
           <View style={styles.container}>
             <View style={styles.sectionHeaderSpread}>
               <View style={styles.sectionIntroCompact}>
-                <Text style={styles.sectionKicker}>TAILORED BY ROLE</Text>
-                <Text style={styles.sectionHeading}>Different tools for Farmers and Vets</Text>
-                <Text style={styles.sectionLead}>
-                  Switches automatically or tap/hover a card to preview the other role.
-                </Text>
+                <Text style={styles.sectionKicker}>ROLES</Text>
+                <Text style={styles.sectionHeading}>Farmers & Advisors</Text>
+                <Text style={styles.sectionLead}>Tap a card to switch.</Text>
               </View>
 
               <View style={styles.roleTabs}>
@@ -710,18 +708,21 @@ export function LandingScreen({
                       selectedRole === 'advisor' && styles.roleTabTextActive,
                     ]}
                   >
-                    Vet / Advisor
+                    Advisor
                   </Text>
                 </Pressable>
               </View>
             </View>
 
-            {/* Dual Side-by-Side Reveal Pair */}
+            {/* Dual Rotating Rectangular Cards */}
             <Animated.View
               style={[
                 styles.revealPair,
                 isWide && styles.revealPairWide,
-                { opacity: roleFade, transform: [{ translateY: roleSlide }] },
+                {
+                  opacity: roleFade,
+                  transform: [{ scale: roleScale }, { rotate: roleRotateStr }],
+                },
               ]}
             >
               {/* Left Interactive Reveal Card */}
@@ -746,7 +747,7 @@ export function LandingScreen({
 
                 <View style={styles.revealBottomRow}>
                   <Text style={styles.revealPrompt}>
-                    Tap to switch to {selectedRole === 'farmer' ? 'Advisor Mode' : 'Farmer Mode'}
+                    Switch to {selectedRole === 'farmer' ? 'Advisor' : 'Farmer'}
                   </Text>
                 </View>
               </Pressable>
@@ -789,9 +790,12 @@ export function LandingScreen({
               </View>
             </Animated.View>
 
-            {/* Auto-Timer Bar for Role Switch */}
-            <View style={[styles.timerTrackSlim, { marginTop: 14 }]}>
-              <Animated.View style={[styles.timerFillSlim, { width: roleBarWidth }]} />
+            <View style={styles.deckFooterControls}>
+              <CarouselDotsBar
+                count={2}
+                activeIndex={selectedRole === 'farmer' ? 0 : 1}
+                onChange={(idx) => switchAudience(idx === 0 ? 'farmer' : 'advisor')}
+              />
             </View>
           </View>
         </View>
@@ -806,42 +810,20 @@ export function LandingScreen({
           <View style={styles.container}>
             <View style={styles.sectionHeaderSpread}>
               <View style={styles.sectionIntroCompact}>
-                <Text style={styles.sectionKicker}>HOW IT WORKS</Text>
-                <Text style={styles.sectionHeading}>Simple from day one</Text>
+                <Text style={styles.sectionKicker}>WORKFLOW</Text>
+                <Text style={styles.sectionHeading}>Steps</Text>
               </View>
-              <Text style={styles.timerHint}>
-                Step {activeStep + 1} of {WORKFLOW_CARDS.length}
-              </Text>
             </View>
 
-            <View style={styles.stepRow}>
-              {WORKFLOW_CARDS.map((st, idx) => {
-                const active = idx === activeStep;
-                return (
-                  <Pressable
-                    key={st.num}
-                    onPress={() => setActiveStep(idx)}
-                    style={[styles.stepChip, active && styles.stepChipActive]}
-                  >
-                    <Text style={[styles.stepNum, active && styles.stepNumActive]}>{st.num}</Text>
-                    <Text style={[styles.stepChipTitle, active && styles.stepChipTitleActive]}>
-                      {st.title}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-
-            <View style={styles.progressTrack}>
-              <Animated.View style={[styles.progressFill, { width: stepBarWidth }]} />
-            </View>
-
-            {/* Animated Dual Step Cards */}
+            {/* Rotating Dual Step Cards */}
             <Animated.View
               style={[
                 styles.revealPair,
                 isWide && styles.revealPairWide,
-                { opacity: stepFade },
+                {
+                  opacity: stepFade,
+                  transform: [{ scale: stepScale }, { rotate: stepRotateStr }],
+                },
               ]}
             >
               <View style={styles.stepCardLeft}>
@@ -858,7 +840,7 @@ export function LandingScreen({
               </View>
 
               <View style={styles.revealRightCard}>
-                <Text style={styles.revealKicker}>STEP HIGHLIGHTS</Text>
+                <Text style={styles.revealKicker}>SUMMARY</Text>
                 <View style={styles.revealPointsList}>
                   {stepData.highlights.map((h) => (
                     <View key={h.num} style={styles.revealPointRow}>
@@ -873,24 +855,30 @@ export function LandingScreen({
                   onPress={() => setActiveStep((prev) => (prev + 1) % WORKFLOW_CARDS.length)}
                   style={styles.stepNextBtn}
                 >
-                  <Text style={styles.stepNextBtnText}>Next Step</Text>
+                  <Text style={styles.stepNextBtnText}>Next</Text>
                 </Pressable>
               </View>
             </Animated.View>
 
+            <View style={styles.deckFooterControls}>
+              <CarouselDotsBar
+                count={WORKFLOW_CARDS.length}
+                activeIndex={activeStep}
+                onChange={setActiveStep}
+              />
+            </View>
+
             <View style={[styles.extraRolesRow, isMedium && styles.extraRolesRowWide]}>
-              <Text style={styles.extraRolesText}>
-                Selling farm supplies or looking for farm work?
-              </Text>
+              <Text style={styles.extraRolesText}>More roles</Text>
               <View style={styles.extraRolesBtns}>
                 <Button
-                  label="Join as Seller"
+                  label="Seller"
                   variant="secondary"
                   size="sm"
                   onPress={() => onGoToAuth('register', 'seller')}
                 />
                 <Button
-                  label="Join as Worker"
+                  label="Worker"
                   variant="secondary"
                   size="sm"
                   onPress={() => onGoToAuth('register', 'worker')}
@@ -903,15 +891,13 @@ export function LandingScreen({
         {/* FOOTER CTA */}
         <View style={styles.footerBand}>
           <View style={[styles.container, isWide && styles.footerRow]}>
-            <View style={{ flex: 1, gap: 6 }}>
-              <Text style={styles.footerTitle}>Ready to get started?</Text>
-              <Text style={styles.footerSub}>
-                Create a free account or sign in to open LinkedFarm.
-              </Text>
+            <View style={{ flex: 1, gap: 4 }}>
+              <Text style={styles.footerTitle}>Get started</Text>
+              <Text style={styles.footerSub}>Join LinkedFarm today.</Text>
             </View>
             <View style={styles.footerBtns}>
               <Button
-                label="Create Account"
+                label="Register"
                 size="lg"
                 onPress={() => onGoToAuth('register', 'farmer')}
               />
@@ -1224,15 +1210,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.textSecondary,
   },
-  timerHint: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: colors.primary,
-    backgroundColor: colors.primarySoft,
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: radii.pill,
-  },
 
   /* Image 1: Stacked Fanned Feature Deck */
   deckStage: {
@@ -1306,50 +1283,59 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
   },
   deckFooterControls: {
-    marginTop: 12,
-    gap: 12,
+    marginTop: 18,
     alignItems: 'center',
   },
-  timerTrackSlim: {
-    width: '100%',
-    maxWidth: 520,
-    alignSelf: 'center',
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: colors.border,
-    overflow: 'hidden',
-  },
-  timerFillSlim: {
-    height: '100%',
-    backgroundColor: colors.primaryMid,
-    borderRadius: 2,
-  },
-  deckPillsRow: {
+  carouselNavRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
+    alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: 16,
   },
-  deckPillBtn: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: radii.pill,
+  carouselCircleBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.borderStrong,
+    alignItems: 'center',
+    justifyContent: 'center',
     ...(Platform.OS === 'web' ? ({ cursor: 'pointer' } as any) : {}),
   },
-  deckPillBtnActive: {
+  chevronLeft: {
+    width: 8,
+    height: 8,
+    borderLeftWidth: 2,
+    borderBottomWidth: 2,
+    borderColor: colors.textSecondary,
+    transform: [{ rotate: '45deg' }, { translateX: 1 }],
+  },
+  chevronRight: {
+    width: 8,
+    height: 8,
+    borderTopWidth: 2,
+    borderRightWidth: 2,
+    borderColor: colors.textSecondary,
+    transform: [{ rotate: '45deg' }, { translateX: -1 }],
+  },
+  carouselDotsWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  carouselDot: {
+    width: 9,
+    height: 9,
+    borderRadius: 5,
+    backgroundColor: colors.borderStrong,
+    ...(Platform.OS === 'web' ? ({ cursor: 'pointer' } as any) : {}),
+  },
+  carouselDotActive: {
+    width: 28,
+    height: 9,
+    borderRadius: 5,
     backgroundColor: colors.primaryMid,
-    borderColor: colors.primaryMid,
-  },
-  deckPillText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: colors.textSecondary,
-  },
-  deckPillTextActive: {
-    color: '#FFFFFF',
   },
 
   /* Image 2: Dual Reveal Pair */
@@ -1541,57 +1527,6 @@ const styles = StyleSheet.create({
   },
 
   /* Section 4: Workflow Auto-Timed Dual Cards */
-  stepRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginBottom: 12,
-  },
-  stepChip: {
-    flex: 1,
-    minWidth: 135,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    padding: 12,
-    borderRadius: radii.md,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    ...(Platform.OS === 'web' ? ({ cursor: 'pointer' } as any) : {}),
-  },
-  stepChipActive: {
-    backgroundColor: colors.primarySoft,
-    borderColor: colors.primaryMid,
-  },
-  stepNum: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: colors.textMuted,
-  },
-  stepNumActive: {
-    color: colors.primary,
-  },
-  stepChipTitle: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: colors.textSecondary,
-  },
-  stepChipTitleActive: {
-    color: colors.primary,
-  },
-  progressTrack: {
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: colors.border,
-    overflow: 'hidden',
-    marginBottom: 16,
-  },
-  progressFill: {
-    height: '100%',
-    backgroundColor: colors.primaryMid,
-    borderRadius: 3,
-  },
   stepCardLeft: {
     flex: 1,
     backgroundColor: colors.primaryTint,
