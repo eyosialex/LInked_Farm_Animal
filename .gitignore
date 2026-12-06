@@ -1,9 +1,18 @@
-node_modules
+node_modules/
+.vercel/
+/generated/prisma/
+
 # Keep environment variables out of version control
 .env
-.vercel
-
-/generated/prisma
-
-.vercel
 .env*
+!.env.example
+
+# Local AI tooling & root scratch Prisma setup
+.agents/
+.claude/
+.windsurf/
+/package.json
+/package-lock.json
+/prisma/
+/prisma7.config.ts
+/skills-lock.json
