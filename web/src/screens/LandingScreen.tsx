@@ -708,13 +708,6 @@ export function LandingScreen({
               </View>
             </Animated.View>
 
-            <View style={styles.deckFooterControls}>
-              <CarouselDotsBar
-                count={2}
-                activeIndex={selectedRole === 'farmer' ? 0 : 1}
-                onChange={(idx) => switchAudience(idx === 0 ? 'farmer' : 'advisor')}
-              />
-            </View>
           </View>
         </View>
 
@@ -934,7 +927,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   heroBand: {
-    backgroundColor: colors.surface,
+    backgroundColor: colors.bg,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
     paddingVertical: 46,
