@@ -20,6 +20,10 @@ app.use('/api/learning',      require('./routes/learning'));
 app.use('/api/notifications', require('./routes/notifications'));
 app.use('/api/admin',         require('./routes/admin'));
 
+app.get('/', (_req, res) => {
+  res.json({ status: 'OK', service: 'Animal Farm API', health: '/api/health' });
+});
+
 app.get('/api/health', async (_req, res) => {
   let dbConnected = false;
   let dbError = null;

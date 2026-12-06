@@ -2,20 +2,23 @@ require('dotenv').config();
 const app = require('./app');
 const { prisma, testConnection } = require('./db');
 
-const PORT = process.env.PORT || 5000;
+const PORT = parseInt(process.env.PORT || '5000', 10);
 
-testConnection()
-  .then(() => {
-    console.log('✅  PostgreSQL connected via Prisma.');
-    app.listen(PORT, () => console.log(`🚀  Animal Farm API running on port ${PORT}`));
-  })
-  .catch((err) => {
-    console.error('❌  Cannot connect to PostgreSQL:', err.message);
-    console.error('   Check DATABASE_URL in .env or run docker compose up -d');
-    process.exit(1);
-  });
+const server = app.listen(PORT, '0.0.0.0', () => {
+  console.log(`🚀  Animal Farm API listening on 0.0.0.0:${PORT}`);
+
+  testConnection()
+    .then(() => {
+      console.log('✅  PostgreSQL connected via Prisma.');
+    })
+    .catch((err) => {
+      console.error('⚠️  PostgreSQL check failed at startup:', err.message);
+    });
+});
 
 process.on('SIGTERM', async () => {
-  await prisma.$disconnect();
-  process.exit(0);
+  server.close(async () => {
+    await prisma.$disconnect();
+    process.exit(0);
+  });
 });

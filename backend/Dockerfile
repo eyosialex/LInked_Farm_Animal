@@ -14,4 +14,4 @@ COPY src ./src
 
 EXPOSE 5000
 
-CMD ["sh", "-c", "npx prisma db push --skip-generate && node src/server.js"]
+CMD ["node", "src/server.js"]
