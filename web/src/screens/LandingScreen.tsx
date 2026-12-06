@@ -111,49 +111,49 @@ const WORKFLOW_CARDS = [
   {
     num: '01',
     kicker: 'STEP 01',
-    title: 'Register',
-    farmer: 'Create your farm and add herd count.',
-    advisor: 'Verify specialty, rates, and region.',
+    title: 'Setup',
+    farmer: 'Register your farm, species, and headcount.',
+    advisor: 'List veterinary credentials and service zones.',
     highlights: [
-      { num: '01', text: 'Role-tailored dashboard setup' },
-      { num: '02', text: 'Works smoothly on phone or desktop' },
-      { num: '03', text: 'Ready to use in minutes' },
+      { num: '01', text: 'Quick role onboarding' },
+      { num: '02', text: 'Mobile-ready farm records' },
+      { num: '03', text: 'Instant herd dashboard' },
     ],
   },
   {
     num: '02',
     kicker: 'STEP 02',
-    title: 'Consult',
-    farmer: 'Chat with AI or request a nearby vet.',
-    advisor: 'Review bookings and confirm visits.',
+    title: 'Care',
+    farmer: 'Spot symptoms early with 24/7 AI tips.',
+    advisor: 'Receive structured farm case requests.',
     highlights: [
-      { num: '01', text: '24/7 livestock AI support' },
-      { num: '02', text: 'Verified regional advisors' },
-      { num: '03', text: 'Fast online or farm scheduling' },
+      { num: '01', text: 'Always-on AI guidance' },
+      { num: '02', text: 'Clear symptom notes' },
+      { num: '03', text: 'Faster care decisions' },
     ],
   },
   {
     num: '03',
     kicker: 'STEP 03',
-    title: 'Inspect',
-    farmer: 'Grant temporary animal log access.',
-    advisor: 'Check history before arriving on-site.',
+    title: 'Connect',
+    farmer: 'Approve vet access to animal history.',
+    advisor: 'Inspect approved logs before visiting.',
     highlights: [
-      { num: '01', text: 'Private owner-approved sharing' },
-      { num: '02', text: 'Clear health and feed context' },
-      { num: '03', text: 'Direct visit status updates' },
+      { num: '01', text: 'Owner-approved privacy' },
+      { num: '02', text: 'Complete pre-visit context' },
+      { num: '03', text: 'Live booking alerts' },
     ],
   },
   {
     num: '04',
     kicker: 'STEP 04',
-    title: 'Supply',
-    farmer: 'Order feed and read species articles.',
-    advisor: 'Share guides with local farm owners.',
+    title: 'Thrive',
+    farmer: 'Buy feed and learn species practices.',
+    advisor: 'Publish articles read by local farms.',
     highlights: [
-      { num: '01', text: 'Feed and medicine in one shop' },
-      { num: '02', text: 'Articles matched to your animals' },
-      { num: '03', text: 'Trusted rural job hiring' },
+      { num: '01', text: 'Verified farm marketplace' },
+      { num: '02', text: 'Targeted herd articles' },
+      { num: '03', text: 'Stronger livestock yield' },
     ],
   },
 ];
@@ -196,16 +196,9 @@ function CarouselDotsBar({
   );
 }
 
-const LIVE_PULSES = [
-  'Farmer logs herd update',
-  'AI shares feed tip',
-  'Vet accepts farm visit',
-  'Supplies ordered in shop',
-];
-
 const FEATURE_INTERVAL_MS = 3200;
 const ROLE_INTERVAL_MS = 4500;
-const WORKFLOW_INTERVAL_MS = 4000;
+const WORKFLOW_INTERVAL_MS = 2000;
 
 export function LandingScreen({
   onGoToAuth,
@@ -256,18 +249,16 @@ export function LandingScreen({
   const stepScale = useRef(new Animated.Value(1)).current;
   const stepRot = useRef(new Animated.Value(0)).current;
 
-  const [pulseIdx, setPulseIdx] = useState(0);
   const [exploreModalOpen, setExploreModalOpen] = useState(initialExplorePrompt);
 
   const heroFade = useRef(new Animated.Value(0)).current;
   const heroRise = useRef(new Animated.Value(18)).current;
-  const hubPulse = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     if (initialExplorePrompt) setExploreModalOpen(true);
   }, [initialExplorePrompt]);
 
-  // Hero entrance + pulsing logo ring
+  // Hero entrance animation
   useEffect(() => {
     Animated.parallel([
       Animated.timing(heroFade, {
@@ -283,32 +274,7 @@ export function LandingScreen({
         useNativeDriver: USE_NATIVE_DRIVER,
       }),
     ]).start();
-
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(hubPulse, {
-          toValue: 1,
-          duration: 1500,
-          easing: Easing.inOut(Easing.ease),
-          useNativeDriver: USE_NATIVE_DRIVER,
-        }),
-        Animated.timing(hubPulse, {
-          toValue: 0,
-          duration: 1500,
-          easing: Easing.inOut(Easing.ease),
-          useNativeDriver: USE_NATIVE_DRIVER,
-        }),
-      ])
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [heroFade, heroRise, hubPulse]);
-
-  // Live ticker pulse
-  useEffect(() => {
-    const t = setInterval(() => setPulseIdx((i) => (i + 1) % LIVE_PULSES.length), 2500);
-    return () => clearInterval(t);
-  }, []);
+  }, [heroFade, heroRise]);
 
   // Auto-advance Feature Deck Carousel
   useEffect(() => {
@@ -377,26 +343,26 @@ export function LandingScreen({
     return () => clearTimeout(timer);
   }, [selectedRole, rolePaused]);
 
-  // Auto-advance Rotating 4-Step Workflow Cards
+  // Auto-advance 360-degree Rotating 4-Step Workflow Cards every 2s
   useEffect(() => {
-    stepFade.setValue(0.35);
-    stepScale.setValue(0.96);
-    stepRot.setValue(activeStep % 2 === 0 ? -3 : 3);
+    stepFade.setValue(0.4);
+    stepScale.setValue(0.95);
+    stepRot.setValue(0);
     Animated.parallel([
+      Animated.timing(stepRot, {
+        toValue: 360,
+        duration: 750,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: USE_NATIVE_DRIVER,
+      }),
       Animated.timing(stepFade, {
         toValue: 1,
-        duration: 420,
+        duration: 450,
         easing: Easing.out(Easing.cubic),
         useNativeDriver: USE_NATIVE_DRIVER,
       }),
       Animated.spring(stepScale, {
         toValue: 1,
-        friction: 7,
-        tension: 65,
-        useNativeDriver: USE_NATIVE_DRIVER,
-      }),
-      Animated.spring(stepRot, {
-        toValue: 0,
         friction: 7,
         tension: 65,
         useNativeDriver: USE_NATIVE_DRIVER,
@@ -447,16 +413,13 @@ export function LandingScreen({
     onClearExplorePrompt?.();
   };
 
-  const hubScale = hubPulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.07] });
-  const ringScale = hubPulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.24] });
-  const ringOpacity = hubPulse.interpolate({ inputRange: [0, 1], outputRange: [0.4, 0.08] });
   const roleRotateStr = roleRot.interpolate({
     inputRange: [-6, 0, 6],
     outputRange: ['-6deg', '0deg', '6deg'],
   });
   const stepRotateStr = stepRot.interpolate({
-    inputRange: [-6, 0, 6],
-    outputRange: ['-6deg', '0deg', '6deg'],
+    inputRange: [0, 360],
+    outputRange: ['0deg', '360deg'],
   });
 
   const roleData = ROLE_SHOWCASES[selectedRole];
@@ -509,11 +472,10 @@ export function LandingScreen({
           <Animated.View
             style={[
               styles.container,
-              isWide && styles.heroRow,
               { opacity: heroFade, transform: [{ translateY: heroRise }] },
             ]}
           >
-            <View style={[styles.heroCopy, isWide && { flex: 1.08 }]}>
+            <View style={styles.heroCopy}>
               <Text style={styles.heroKicker}>LINKEDFARM</Text>
               <Text style={styles.heroTitle}>Healthy herds. Trusted vets.</Text>
               <Text style={styles.heroSubtitle}>
@@ -537,52 +499,6 @@ export function LandingScreen({
               <Pressable onPress={() => setExploreModalOpen(true)} style={styles.exploreLink}>
                 <Text style={styles.exploreLinkText}>Explore</Text>
               </Pressable>
-            </View>
-
-            {/* Right Animated Flashcard Hub */}
-            <View style={[styles.heroCardWrap, isWide && { flex: 0.92 }]}>
-              <View style={styles.hubCard}>
-                <View style={styles.hubStage}>
-                  <Animated.View
-                    style={[
-                      styles.hubRing,
-                      { opacity: ringOpacity, transform: [{ scale: ringScale }] },
-                    ]}
-                  />
-                  <Animated.View style={[styles.hubLogoFrame, { transform: [{ scale: hubScale }] }]}>
-                    <Image source={LOGO} style={styles.navLogoImg} resizeMode="contain" />
-                  </Animated.View>
-                </View>
-
-                <View style={styles.miniFlashRow}>
-                  <Pressable
-                    onPress={() => {
-                      switchAudience('farmer');
-                      scrollTo('roles');
-                    }}
-                    style={[styles.miniFlash, styles.miniFlashFarmer]}
-                  >
-                    <Text style={styles.miniFlashTitle}>Farmers</Text>
-                    <Text style={styles.miniFlashSub}>Herds & shop</Text>
-                  </Pressable>
-
-                  <Pressable
-                    onPress={() => {
-                      switchAudience('advisor');
-                      scrollTo('roles');
-                    }}
-                    style={[styles.miniFlash, styles.miniFlashAdvisor]}
-                  >
-                    <Text style={styles.miniFlashTitle}>Advisors</Text>
-                    <Text style={styles.miniFlashSub}>Visits & guides</Text>
-                  </Pressable>
-                </View>
-
-                <View style={styles.pulseStrip}>
-                  <View style={styles.pulseDot} />
-                  <Text style={styles.pulseText}>{LIVE_PULSES[pulseIdx]}</Text>
-                </View>
-              </View>
             </View>
           </Animated.View>
         </View>
@@ -815,14 +731,14 @@ export function LandingScreen({
               </View>
             </View>
 
-            {/* Rotating Dual Step Cards */}
+            {/* 360-degree Rotating Dual Step Cards */}
             <Animated.View
               style={[
                 styles.revealPair,
                 isWide && styles.revealPairWide,
                 {
                   opacity: stepFade,
-                  transform: [{ scale: stepScale }, { rotate: stepRotateStr }],
+                  transform: [{ perspective: 1200 }, { scale: stepScale }, { rotateY: stepRotateStr }],
                 },
               ]}
             >
@@ -859,32 +775,6 @@ export function LandingScreen({
                 </Pressable>
               </View>
             </Animated.View>
-
-            <View style={styles.deckFooterControls}>
-              <CarouselDotsBar
-                count={WORKFLOW_CARDS.length}
-                activeIndex={activeStep}
-                onChange={setActiveStep}
-              />
-            </View>
-
-            <View style={[styles.extraRolesRow, isMedium && styles.extraRolesRowWide]}>
-              <Text style={styles.extraRolesText}>More roles</Text>
-              <View style={styles.extraRolesBtns}>
-                <Button
-                  label="Seller"
-                  variant="secondary"
-                  size="sm"
-                  onPress={() => onGoToAuth('register', 'seller')}
-                />
-                <Button
-                  label="Worker"
-                  variant="secondary"
-                  size="sm"
-                  onPress={() => onGoToAuth('register', 'worker')}
-                />
-              </View>
-            </View>
           </View>
         </View>
 
@@ -1032,13 +922,9 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border,
     paddingVertical: 46,
   },
-  heroRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 32,
-  },
   heroCopy: {
     gap: 16,
+    maxWidth: 640,
   },
   heroKicker: {
     color: colors.primary,
@@ -1088,91 +974,6 @@ const styles = StyleSheet.create({
     color: colors.primaryMid,
     fontSize: 13,
     fontWeight: '700',
-  },
-  heroCardWrap: {
-    marginTop: 24,
-  },
-  hubCard: {
-    backgroundColor: colors.surfaceMuted,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.xl,
-    padding: 22,
-    gap: 16,
-    ...elevatedShadow,
-  },
-  hubStage: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 6,
-  },
-  hubRing: {
-    position: 'absolute',
-    width: 82,
-    height: 82,
-    borderRadius: 41,
-    borderWidth: 2,
-    borderColor: colors.primaryLight,
-  },
-  hubLogoFrame: {
-    width: 82,
-    height: 82,
-    borderRadius: 22,
-    backgroundColor: '#000000',
-    borderWidth: 2,
-    borderColor: colors.primaryMid,
-    padding: 7,
-  },
-  miniFlashRow: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  miniFlash: {
-    flex: 1,
-    borderRadius: radii.md,
-    padding: 14,
-    borderWidth: 1,
-    gap: 3,
-    ...(Platform.OS === 'web' ? ({ cursor: 'pointer' } as any) : {}),
-  },
-  miniFlashFarmer: {
-    backgroundColor: colors.primaryTint,
-    borderColor: colors.borderStrong,
-  },
-  miniFlashAdvisor: {
-    backgroundColor: colors.primarySoft,
-    borderColor: colors.borderStrong,
-  },
-  miniFlashTitle: {
-    color: colors.text,
-    fontSize: 14,
-    fontWeight: '800',
-  },
-  miniFlashSub: {
-    color: colors.textSecondary,
-    fontSize: 12,
-  },
-  pulseStrip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.md,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-  },
-  pulseDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: colors.primaryLight,
-  },
-  pulseText: {
-    color: colors.text,
-    fontSize: 13,
-    fontWeight: '600',
   },
   sectionBand: {
     paddingVertical: 48,
@@ -1583,29 +1384,6 @@ const styles = StyleSheet.create({
     color: colors.primary,
     fontSize: 14,
     fontWeight: '800',
-  },
-  extraRolesRow: {
-    marginTop: 18,
-    backgroundColor: colors.surface,
-    borderRadius: radii.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: 16,
-    gap: 12,
-  },
-  extraRolesRowWide: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  extraRolesText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: colors.text,
-  },
-  extraRolesBtns: {
-    flexDirection: 'row',
-    gap: 8,
   },
   footerBand: {
     backgroundColor: colors.surface,
