@@ -120,9 +120,9 @@ function RootNavigator() {
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof document === 'undefined') return;
     if (!user && !guestBrowsing) {
-      document.title = 'Sign In — Animal Farm';
+      document.title = 'Sign In — LinkedFarm';
     } else {
-      document.title = `${ROUTE_TITLES[route]} — Animal Farm`;
+      document.title = `${ROUTE_TITLES[route]} — LinkedFarm`;
     }
   }, [user, guestBrowsing, route]);
 
@@ -158,7 +158,7 @@ function RootNavigator() {
   if (loading) {
     return (
       <View style={styles.bootWrap}>
-        <LoadingState message="Loading Animal Farm..." />
+        <LoadingState message="Loading LinkedFarm..." />
       </View>
     );
   }

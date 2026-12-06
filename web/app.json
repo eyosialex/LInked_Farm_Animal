@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Linked Farm Animal",
+    "name": "LinkedFarm",
     "slug": "linked-farm-animal",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -20,10 +20,10 @@
     },
     "web": {
       "favicon": "./assets/favicon.png",
-      "name": "Linked Farm Animal — Agritech Web Platform",
-      "shortName": "AnimalFarm",
+      "name": "LinkedFarm — Smart Livestock & Farm Platform",
+      "shortName": "LinkedFarm",
       "themeColor": "#1B5E20",
-      "backgroundColor": "#F6F8F7"
+      "backgroundColor": "#F4F7F5"
     }
   }
 }

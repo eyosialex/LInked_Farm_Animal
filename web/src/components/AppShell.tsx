@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  Image,
   Platform,
   Pressable,
   ScrollView,
@@ -8,6 +9,8 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
+
+const LOGO = require('../../assets/linkedfarm-logo.jpg');
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
@@ -114,12 +117,12 @@ export function AppShell({
             onPress={() => onNavigate(isAdvisor ? 'advisors' : 'dashboard')}
             style={[styles.brandBox, Platform.OS === 'web' && ({ cursor: 'pointer' } as any)]}
           >
-            <View style={styles.logoCircle}>
-              <Ionicons name="leaf" size={20} color="#FFFFFF" />
+            <View style={styles.logoFrame}>
+              <Image source={LOGO} style={styles.logoImg} resizeMode="contain" />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.brandTitle}>Animal Farm</Text>
-              <Text style={styles.brandSub}>Livestock & Care</Text>
+              <Text style={styles.brandTitle}>LinkedFarm</Text>
+              <Text style={styles.brandSub}>Smart Livestock Care</Text>
             </View>
           </Pressable>
 
@@ -182,9 +185,19 @@ export function AppShell({
       <View style={styles.main}>
         {/* Sticky Top Header */}
         <View style={styles.topBar}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.pageTitle}>{meta.title}</Text>
-            <Text style={styles.pageSub}>{meta.subtitle}</Text>
+          <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            {!isDesktop ? (
+              <Pressable
+                onPress={() => onNavigate(isAdvisor ? 'advisors' : 'dashboard')}
+                style={styles.mobileLogoFrame}
+              >
+                <Image source={LOGO} style={styles.mobileLogoImg} resizeMode="contain" />
+              </Pressable>
+            ) : null}
+            <View style={{ flex: 1 }}>
+              <Text style={styles.pageTitle}>{meta.title}</Text>
+              <Text style={styles.pageSub}>{meta.subtitle}</Text>
+            </View>
           </View>
 
           <View style={styles.topActions}>
@@ -276,13 +289,37 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 6,
   },
-  logoCircle: {
-    width: 38,
-    height: 38,
-    borderRadius: 10,
-    backgroundColor: colors.primaryMid,
+  logoFrame: {
+    width: 46,
+    height: 46,
+    borderRadius: 12,
+    backgroundColor: '#000000',
+    borderWidth: 1,
+    borderColor: 'rgba(134, 239, 172, 0.35)',
+    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
+    padding: 3,
+  },
+  logoImg: {
+    width: '100%',
+    height: '100%',
+  },
+  mobileLogoFrame: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: '#000000',
+    borderWidth: 1,
+    borderColor: colors.border,
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 2,
+  },
+  mobileLogoImg: {
+    width: '100%',
+    height: '100%',
   },
   brandTitle: {
     color: '#FFFFFF',

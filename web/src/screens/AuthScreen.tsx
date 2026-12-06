@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  Image,
   Platform,
   Pressable,
   ScrollView,
@@ -13,6 +14,8 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { Button, ErrorBanner, Input } from '../components/ui';
 import { colors, elevatedShadow, radii } from '../theme/tokens';
+
+const LOGO = require('../../assets/linkedfarm-logo.jpg');
 
 const ROLES = [
   { id: 'farmer', label: 'Farmer', icon: 'leaf-outline' as const, desc: 'Manage farms & animals' },
@@ -77,33 +80,35 @@ export function AuthScreen({ onBrowsePublic }: { onBrowsePublic: () => void }) {
       <View style={[styles.shell, isWide && styles.shellWide]}>
         {/* Left Hero Panel */}
         <View style={[styles.hero, isWide && styles.heroWide]}>
-          <View style={styles.brandRow}>
-            <View style={styles.logoBadge}>
-              <Ionicons name="leaf" size={24} color="#FFFFFF" />
+          <View style={styles.brandShowcase}>
+            <View style={styles.logoCard}>
+              <Image source={LOGO} style={styles.logoImage} resizeMode="contain" />
             </View>
-            <View>
-              <Text style={styles.brandName}>Animal Farm</Text>
-              <Text style={styles.brandTag}>Care for your animals, grow your farm</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.brandName}>LinkedFarm</Text>
+              <Text style={styles.brandTag}>Connected Livestock & Farm Care</Text>
             </View>
           </View>
 
-          <Text style={styles.heroTitle}>
-            Everything you need to care for your animals in one place.
-          </Text>
-          <Text style={styles.heroDesc}>
-            Keep track of your farms, animal health, feed, and breeding. Connect with trusted vets, shop farm supplies, hire helpers, and read practical guides.
-          </Text>
+          <View style={{ gap: 10 }}>
+            <Text style={styles.heroTitle}>
+              Everything you need to care for your animals in one place.
+            </Text>
+            <Text style={styles.heroDesc}>
+              Track farms, livestock health, feeding, and breeding. Connect directly with verified vets, shop supplies, hire workers, and get tailored animal guides.
+            </Text>
+          </View>
 
           <View style={styles.featureGrid}>
             {[
-              { icon: 'sparkles-outline' as const, title: 'AI Farm Assistant', sub: 'Quick answers for animal care and feeding' },
-              { icon: 'medkit-outline' as const, title: 'Vets & Advisors', sub: 'Book online calls or farm visits' },
-              { icon: 'storefront-outline' as const, title: 'Marketplace', sub: 'Feed, medicines, housing & tools' },
-              { icon: 'briefcase-outline' as const, title: 'Jobs & Guides', sub: 'Hire farm helpers and learn best practices' },
+              { icon: 'sparkles-outline' as const, title: 'AI Farm Assistant', sub: 'Instant advice for livestock health & feeding' },
+              { icon: 'medkit-outline' as const, title: 'Vets & Advisors', sub: 'Book visits & share animal status securely' },
+              { icon: 'storefront-outline' as const, title: 'Marketplace', sub: 'Feed, medicines, housing & equipment' },
+              { icon: 'newspaper-outline' as const, title: 'Targeted Guides & Jobs', sub: 'Articles tailored to your herd & farm work' },
             ].map((f) => (
               <View key={f.title} style={styles.featureItem}>
                 <View style={styles.featureIcon}>
-                  <Ionicons name={f.icon} size={18} color="#A7F3D0" />
+                  <Ionicons name={f.icon} size={18} color="#86EFAC" />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.featureTitle}>{f.title}</Text>
@@ -115,7 +120,7 @@ export function AuthScreen({ onBrowsePublic }: { onBrowsePublic: () => void }) {
 
           <View style={styles.heroFooter}>
             <Pressable onPress={onBrowsePublic} style={styles.publicBtn}>
-              <Text style={styles.publicBtnText}>Browse Marketplace, Vets & Jobs</Text>
+              <Text style={styles.publicBtnText}>Explore Marketplace, Vets & Jobs</Text>
               <Ionicons name="arrow-forward" size={16} color="#FFFFFF" />
             </Pressable>
           </View>
@@ -143,11 +148,11 @@ export function AuthScreen({ onBrowsePublic }: { onBrowsePublic: () => void }) {
           </View>
 
           <Text style={styles.formHeading}>
-            {mode === 'login' ? 'Welcome back' : 'Create your account'}
+            {mode === 'login' ? 'Welcome back' : 'Join LinkedFarm'}
           </Text>
           <Text style={styles.formSub}>
             {mode === 'login'
-              ? 'Sign in to manage your farm and orders.'
+              ? 'Sign in to open your farm dashboard.'
               : 'Choose your role to get started.'}
           </Text>
 
@@ -260,7 +265,7 @@ const styles = StyleSheet.create({
   },
   shell: {
     width: '100%',
-    maxWidth: 1080,
+    maxWidth: 1120,
     alignSelf: 'center',
     borderRadius: radii.xl,
     overflow: 'hidden',
@@ -271,7 +276,7 @@ const styles = StyleSheet.create({
   },
   shellWide: {
     flexDirection: 'row',
-    minHeight: 600,
+    minHeight: 620,
   },
   hero: {
     backgroundColor: colors.sidebarBg,
@@ -280,36 +285,46 @@ const styles = StyleSheet.create({
     gap: 20,
   },
   heroWide: {
-    flex: 1.1,
-    padding: 40,
+    flex: 1.12,
+    padding: 38,
   },
-  brandRow: {
+  brandShowcase: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 14,
   },
-  logoBadge: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    backgroundColor: colors.primaryMid,
+  logoCard: {
+    width: 78,
+    height: 78,
+    borderRadius: 18,
+    backgroundColor: '#000000',
+    borderWidth: 1,
+    borderColor: 'rgba(134, 239, 172, 0.35)',
+    overflow: 'hidden',
+    padding: 6,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  logoImage: {
+    width: '100%',
+    height: '100%',
+  },
   brandName: {
     color: '#FFFFFF',
-    fontSize: 18,
+    fontSize: 22,
     fontWeight: '800',
+    letterSpacing: -0.3,
   },
   brandTag: {
-    color: '#A7F3D0',
-    fontSize: 12,
+    color: '#86EFAC',
+    fontSize: 13,
+    fontWeight: '600',
   },
   heroTitle: {
     color: '#FFFFFF',
-    fontSize: 28,
+    fontSize: 27,
     fontWeight: '800',
-    lineHeight: 36,
+    lineHeight: 35,
   },
   heroDesc: {
     color: '#C7DBD0',
@@ -317,7 +332,7 @@ const styles = StyleSheet.create({
     lineHeight: 22,
   },
   featureGrid: {
-    gap: 14,
+    gap: 13,
   },
   featureItem: {
     flexDirection: 'row',
