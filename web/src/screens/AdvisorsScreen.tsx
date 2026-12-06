@@ -7,7 +7,6 @@ import {
   Text,
   View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { api, parseJsonList } from '../services/api';
@@ -430,11 +429,6 @@ export function AdvisorsScreen({ onRequireAuth }: { onRequireAuth: () => void })
                 onPress={() => setVerifiedOnly((v) => !v)}
                 style={[styles.verifiedToggle, verifiedOnly && styles.verifiedToggleActive]}
               >
-                <Ionicons
-                  name={verifiedOnly ? 'checkmark-circle' : 'ellipse-outline'}
-                  size={16}
-                  color={verifiedOnly ? '#FFFFFF' : colors.textSecondary}
-                />
                 <Text style={[styles.verifiedText, verifiedOnly && { color: '#FFFFFF' }]}>
                   Verified Only
                 </Text>
@@ -466,10 +460,10 @@ export function AdvisorsScreen({ onRequireAuth }: { onRequireAuth: () => void })
                     <View style={styles.cardHeader}>
                       <AvatarCircle name={adv.full_name} size={48} />
                       <View style={{ flex: 1 }}>
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                           <Text style={styles.cardTitle}>{adv.full_name}</Text>
                           {adv.is_verified ? (
-                            <Ionicons name="checkmark-circle" size={16} color={colors.primaryMid} />
+                            <StatusPill label="Verified" status="active" />
                           ) : null}
                         </View>
                         <Text style={styles.cardSub}>
@@ -480,15 +474,12 @@ export function AdvisorsScreen({ onRequireAuth }: { onRequireAuth: () => void })
 
                     <View style={styles.metaRow}>
                       <View style={styles.ratingBadge}>
-                        <Ionicons name="star" size={13} color={colors.accent} />
                         <Text style={styles.ratingText}>
-                          {Number(adv.rating || 0).toFixed(1)} ({adv.review_count || 0})
+                          Rating {Number(adv.rating || 0).toFixed(1)} ({adv.review_count || 0})
                         </Text>
                       </View>
                       {adv.location ? (
-                        <Text style={styles.metaText}>
-                          <Ionicons name="location-outline" size={12} /> {adv.location}
-                        </Text>
+                        <Text style={styles.metaText}>{adv.location}</Text>
                       ) : null}
                       {adv.experience_years ? (
                         <Text style={styles.metaText}>{adv.experience_years} yrs exp</Text>
@@ -577,10 +568,9 @@ export function AdvisorsScreen({ onRequireAuth }: { onRequireAuth: () => void })
 
                 {b.animal_species ? (
                   <View style={styles.animalBanner}>
-                    <Ionicons name="paw-outline" size={15} color={colors.primaryMid} />
                     <Text style={styles.animalBannerText}>
                       Animal to treat: {b.animal_name || b.animal_tag_id || b.animal_species} ({b.animal_species}
-                      {b.animal_breed ? ` • ${b.animal_breed}` : ''})
+                      {b.animal_breed ? `, ${b.animal_breed}` : ''})
                     </Text>
                     {b.animal_access_status === 'granted' && b.animal_status ? (
                       <StatusPill label={b.animal_status} />
@@ -721,7 +711,7 @@ export function AdvisorsScreen({ onRequireAuth }: { onRequireAuth: () => void })
                 <Card key={rev.id} style={{ padding: 12 }}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                     <Text style={styles.cardTitle}>{rev.farmer_name || 'Farmer'}</Text>
-                    <Text style={styles.ratingText}>★ {rev.rating}/5</Text>
+                    <Text style={styles.ratingText}>Rating {rev.rating}/5</Text>
                   </View>
                   {rev.review_text ? <Text style={styles.bioText}>{rev.review_text}</Text> : null}
                 </Card>
@@ -811,11 +801,6 @@ export function AdvisorsScreen({ onRequireAuth }: { onRequireAuth: () => void })
                     grantAccessOnBook && styles.permOptionActive,
                   ]}
                 >
-                  <Ionicons
-                    name={grantAccessOnBook ? 'checkmark-circle' : 'ellipse-outline'}
-                    size={16}
-                    color={grantAccessOnBook ? colors.primary : colors.textMuted}
-                  />
                   <Text style={styles.permText}>Give Permission Now</Text>
                 </Pressable>
                 <Pressable
@@ -825,11 +810,6 @@ export function AdvisorsScreen({ onRequireAuth }: { onRequireAuth: () => void })
                     !grantAccessOnBook && styles.permOptionActive,
                   ]}
                 >
-                  <Ionicons
-                    name={!grantAccessOnBook ? 'checkmark-circle' : 'ellipse-outline'}
-                    size={16}
-                    color={!grantAccessOnBook ? colors.primary : colors.textMuted}
-                  />
                   <Text style={styles.permText}>Advisor Must Ask Permission</Text>
                 </Pressable>
               </View>
@@ -866,7 +846,7 @@ export function AdvisorsScreen({ onRequireAuth }: { onRequireAuth: () => void })
         <View style={{ marginBottom: 12 }}>
           <Text style={styles.metaText}>Rating (1 - 5)</Text>
           <ChipGroup
-            options={['5', '4', '3', '2', '1'].map((n) => ({ label: `${n} ★`, value: n }))}
+            options={['5', '4', '3', '2', '1'].map((n) => ({ label: `${n} / 5`, value: n }))}
             value={reviewRating}
             onChange={setReviewRating}
           />
@@ -919,12 +899,10 @@ export function AdvisorsScreen({ onRequireAuth }: { onRequireAuth: () => void })
           {statusAnimal && (!isAdvisor || statusAccessState === 'granted') ? (
             <View style={{ gap: 10 }}>
               <View style={styles.animalBanner}>
-                <Ionicons name="paw" size={16} color={colors.primaryMid} />
                 <Text style={styles.animalBannerText}>
-                  {statusAnimal.name || statusAnimal.tag_id || statusAnimal.species} •{' '}
-                  {statusAnimal.species}
-                  {statusAnimal.breed ? ` (${statusAnimal.breed})` : ''}
-                  {statusAnimal.weight_kg ? ` • ${statusAnimal.weight_kg} kg` : ''}
+                  {statusAnimal.name || statusAnimal.tag_id || statusAnimal.species} ({statusAnimal.species}
+                  {statusAnimal.breed ? `, ${statusAnimal.breed}` : ''}
+                  {statusAnimal.weight_kg ? `, ${statusAnimal.weight_kg} kg` : ''})
                 </Text>
                 {statusAnimal.status ? <StatusPill label={statusAnimal.status} /> : null}
               </View>
@@ -934,7 +912,7 @@ export function AdvisorsScreen({ onRequireAuth }: { onRequireAuth: () => void })
                   <Text style={styles.msgSender}>Recent Health Records</Text>
                   {statusHealthRecords.slice(0, 3).map((hr) => (
                     <Text key={hr.id} style={styles.msgBody}>
-                      • {formatDate(hr.record_date)} [{hr.record_type}]: {hr.description}
+                      {formatDate(hr.record_date)} [{hr.record_type}]: {hr.description}
                       {hr.medication ? ` (${hr.medication})` : ''}
                     </Text>
                   ))}
@@ -946,7 +924,7 @@ export function AdvisorsScreen({ onRequireAuth }: { onRequireAuth: () => void })
                   <Text style={styles.msgSender}>Recent Feeding Logs</Text>
                   {statusFeedRecords.slice(0, 3).map((fr) => (
                     <Text key={fr.id} style={styles.msgBody}>
-                      • {formatDate(fr.feed_date)}: {fr.feed_type}
+                      {formatDate(fr.feed_date)}: {fr.feed_type}
                       {fr.quantity_kg ? ` (${fr.quantity_kg} kg)` : ''}
                     </Text>
                   ))}
@@ -955,7 +933,6 @@ export function AdvisorsScreen({ onRequireAuth }: { onRequireAuth: () => void })
             </View>
           ) : isAdvisor && statusBooking?.animal_species ? (
             <View style={styles.animalBanner}>
-              <Ionicons name="lock-closed-outline" size={16} color={colors.primaryMid} />
               <Text style={styles.animalBannerText}>
                 {statusBooking.animal_name || statusBooking.animal_species} ({statusBooking.animal_species}) — Full animal status & records locked until farmer approves access
               </Text>

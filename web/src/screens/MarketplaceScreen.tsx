@@ -7,7 +7,6 @@ import {
   Text,
   View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
@@ -281,7 +280,6 @@ export function MarketplaceScreen({ onRequireAuth }: { onRequireAuth: () => void
               {products.map((p) => (
                 <Card key={p.id} onPress={() => setSelectedProduct(p)} style={styles.productCard}>
                   <View style={styles.productBanner}>
-                    <Ionicons name="cube-outline" size={28} color={colors.primaryMid} />
                     <StatusPill label={p.category} />
                   </View>
                   <Text style={styles.productTitle} numberOfLines={1}>
@@ -339,14 +337,14 @@ export function MarketplaceScreen({ onRequireAuth }: { onRequireAuth: () => void
                       onPress={() => cart.updateQty(item.product.id, item.quantity - 1)}
                       style={styles.qtyBtn}
                     >
-                      <Ionicons name="remove" size={16} color={colors.text} />
+                      <Text style={{ fontSize: 15, fontWeight: '700', color: colors.text }}>-</Text>
                     </Pressable>
                     <Text style={styles.qtyVal}>{item.quantity}</Text>
                     <Pressable
                       onPress={() => cart.updateQty(item.product.id, item.quantity + 1)}
                       style={styles.qtyBtn}
                     >
-                      <Ionicons name="add" size={16} color={colors.text} />
+                      <Text style={{ fontSize: 15, fontWeight: '700', color: colors.text }}>+</Text>
                     </Pressable>
                   </View>
                   <Text style={styles.priceText}>

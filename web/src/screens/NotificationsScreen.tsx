@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { api } from '../services/api';
@@ -115,17 +114,11 @@ export function NotificationsScreen({ onRequireAuth }: { onRequireAuth: () => vo
                 key={n.id}
                 style={[styles.card, unread && styles.cardUnread]}
               >
-                <View style={styles.iconCol}>
-                  <Ionicons
-                    name={unread ? 'notifications' : 'notifications-outline'}
-                    size={20}
-                    color={unread ? colors.primaryMid : colors.textMuted}
-                  />
-                </View>
                 <View style={{ flex: 1, gap: 4 }}>
                   <View style={styles.rowTop}>
                     <Text style={styles.title}>{n.title}</Text>
                     <StatusPill label={n.type} />
+                    {unread ? <StatusPill label="Unread" status="active" /> : null}
                   </View>
                   <Text style={styles.body}>{n.body}</Text>
                   <Text style={styles.date}>{formatDate(n.created_at)}</Text>

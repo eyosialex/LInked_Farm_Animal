@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { api } from '../services/api';
@@ -284,13 +283,7 @@ export function LearningScreen() {
             return (
               <Card key={m.id} onPress={() => setSelected(m)} style={styles.card}>
                 <View style={styles.cardTop}>
-                  <View style={styles.iconBox}>
-                    <Ionicons
-                      name={m.content_type === 'video' ? 'videocam-outline' : 'newspaper-outline'}
-                      size={20}
-                      color={colors.primaryMid}
-                    />
-                  </View>
+                  <StatusPill label={m.content_type} />
                   <StatusPill label={m.category} />
                   {m.matches_my_animals ? (
                     <StatusPill label="For Your Herd" status="active" />

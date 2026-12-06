@@ -10,7 +10,6 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { api, parseJsonList } from '../services/api';
@@ -302,11 +301,9 @@ export function AiAdvisorScreen({
 
                 {!isUser && m.recommend_advisor ? (
                   <Pressable onPress={onGoToAdvisors} style={styles.advisorCta}>
-                    <Ionicons name="medkit" size={16} color={colors.warning} />
                     <Text style={styles.advisorCtaText}>
                       We recommend booking a vet or advisor for a closer look
                     </Text>
-                    <Ionicons name="arrow-forward" size={15} color={colors.warning} />
                   </Pressable>
                 ) : null}
               </View>
@@ -327,7 +324,6 @@ export function AiAdvisorScreen({
           <View style={styles.quickPromptsWrap}>
             {QUICK_PROMPTS.map((q) => (
               <Pressable key={q} onPress={() => sendMessage(q)} style={styles.quickChip}>
-                <Ionicons name="sparkles-outline" size={13} color={colors.primaryMid} />
                 <Text style={styles.quickChipText}>{q}</Text>
               </Pressable>
             ))}

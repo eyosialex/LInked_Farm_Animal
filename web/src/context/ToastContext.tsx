@@ -1,6 +1,5 @@
 import React, { createContext, useCallback, useContext, useState } from 'react';
 import { StyleSheet, Text, View, Pressable } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { colors, elevatedShadow, radii } from '../theme/tokens';
 
 type ToastKind = 'success' | 'error' | 'info';
@@ -39,19 +38,12 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               : t.kind === 'error'
                 ? colors.danger
                 : colors.sidebarBg;
-          const icon =
-            t.kind === 'success'
-              ? 'checkmark-circle'
-              : t.kind === 'error'
-                ? 'alert-circle'
-                : 'information-circle';
           return (
             <Pressable
               key={t.id}
               onPress={() => setToasts((prev) => prev.filter((x) => x.id !== t.id))}
               style={[styles.toast, { backgroundColor: bg }]}
             >
-              <Ionicons name={icon} size={18} color="#FFFFFF" />
               <Text style={styles.text}>{t.message}</Text>
             </Pressable>
           );

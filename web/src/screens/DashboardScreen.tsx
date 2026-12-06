@@ -408,8 +408,8 @@ export function DashboardScreen({
                               </Text>
                               <Text style={styles.listSub}>
                                 {a.species}
-                                {a.breed ? ` • ${a.breed}` : ''}
-                                {a.farm_name ? ` • ${a.farm_name}` : ''}
+                                {a.breed ? `, ${a.breed}` : ''}
+                                {a.farm_name ? `, ${a.farm_name}` : ''}
                               </Text>
                             </View>
                             <StatusPill label={a.status} />
@@ -449,11 +449,11 @@ export function DashboardScreen({
                           <Text style={styles.listTitle}>
                             {b.advisor_name || `Advisor #${b.advisor_id}`}
                             {b.animal_name || b.animal_species
-                              ? ` • ${b.animal_name || b.animal_species}`
+                              ? `, ${b.animal_name || b.animal_species}`
                               : ''}
                           </Text>
                           <Text style={styles.listSub}>
-                            {formatDate(b.preferred_date)} • {b.booking_type.replace(/_/g, ' ')}
+                            {formatDate(b.preferred_date)}, {b.booking_type.replace(/_/g, ' ')}
                           </Text>
                         </View>
                         <StatusPill label={b.status} />
@@ -490,7 +490,7 @@ export function DashboardScreen({
                             {g.title}
                           </Text>
                           <Text style={styles.listSub}>
-                            {g.category.replace(/_/g, ' ')} • {g.author_name || 'Advisor'}
+                            {g.category.replace(/_/g, ' ')}, {g.author_name || 'Advisor'}
                           </Text>
                         </View>
                         {g.matches_my_animals ? (
@@ -536,7 +536,7 @@ export function DashboardScreen({
                       <View style={{ flex: 1 }}>
                         <Text style={styles.listTitle}>{p.name}</Text>
                         <Text style={styles.listSub}>
-                          {p.category} • {p.seller_name || 'Seller'}
+                          {p.category}, {p.seller_name || 'Seller'}
                         </Text>
                       </View>
                       <Text style={styles.priceText}>{formatCurrency(p.price)}</Text>
@@ -571,7 +571,7 @@ export function DashboardScreen({
                       <View style={{ flex: 1 }}>
                         <Text style={styles.listTitle}>{j.title}</Text>
                         <Text style={styles.listSub}>
-                          {j.location || 'On-farm'} • {j.compensation || 'Negotiable'}
+                          {j.location || 'On-farm'}, {j.compensation || 'Negotiable'}
                         </Text>
                       </View>
                       <StatusPill label={j.job_type} />

@@ -13,7 +13,6 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { cardShadow, colors, elevatedShadow, getStatusStyle, radii } from '../theme/tokens';
 
 export function formatCurrency(value: number | string | null | undefined): string {
@@ -74,7 +73,7 @@ export function Button({
   onPress: () => void;
   variant?: 'primary' | 'secondary' | 'outline' | 'danger' | 'ghost';
   size?: 'sm' | 'md' | 'lg';
-  icon?: keyof typeof Ionicons.glyphMap;
+  icon?: string;
   loading?: boolean;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
@@ -112,10 +111,7 @@ export function Button({
       {loading ? (
         <ActivityIndicator size="small" color={v.fg} />
       ) : (
-        <>
-          {icon ? <Ionicons name={icon} size={fontSize + 2} color={v.fg} /> : null}
-          <Text style={[styles.btnText, { color: v.fg, fontSize }]}>{label}</Text>
-        </>
+        <Text style={[styles.btnText, { color: v.fg, fontSize }]}>{label}</Text>
       )}
     </Pressable>
   );
@@ -124,28 +120,20 @@ export function Button({
 export function Input({
   label,
   error,
-  icon,
+  icon: _icon,
   style,
   containerStyle,
   ...props
 }: TextInputProps & {
   label?: string;
   error?: string;
-  icon?: keyof typeof Ionicons.glyphMap;
+  icon?: string;
   containerStyle?: StyleProp<ViewStyle>;
 }) {
   return (
     <View style={[styles.inputGroup, containerStyle]}>
       {label ? <Text style={styles.inputLabel}>{label}</Text> : null}
       <View style={[styles.inputWrap, error ? styles.inputWrapError : null]}>
-        {icon ? (
-          <Ionicons
-            name={icon}
-            size={18}
-            color={colors.textMuted}
-            style={{ marginRight: 8 }}
-          />
-        ) : null}
         <TextInput
           placeholderTextColor={colors.textMuted}
           style={[styles.input, props.multiline && styles.inputMultiline, style]}
@@ -179,14 +167,14 @@ export function StatusPill({
 }
 
 export function StatCard({
-  icon,
+  icon: _icon,
   label,
   value,
   hint,
   accentColor = colors.primaryMid,
   onPress,
 }: {
-  icon?: keyof typeof Ionicons.glyphMap;
+  icon?: string;
   label: string;
   value: string | number;
   hint?: string;
@@ -195,13 +183,7 @@ export function StatCard({
 }) {
   return (
     <Card onPress={onPress} style={styles.statCard}>
-      {icon ? (
-        <View style={[styles.statIconBox, { backgroundColor: `${accentColor}15` }]}>
-          <Ionicons name={icon} size={22} color={accentColor} />
-        </View>
-      ) : (
-        <View style={{ width: 28, height: 4, borderRadius: 2, backgroundColor: accentColor, marginBottom: 10 }} />
-      )}
+      <View style={{ width: 28, height: 4, borderRadius: 2, backgroundColor: accentColor, marginBottom: 10 }} />
       <Text style={styles.statValue}>{value}</Text>
       <Text style={styles.statLabel}>{label}</Text>
       {hint ? <Text style={styles.statHint}>{hint}</Text> : null}
@@ -288,7 +270,7 @@ export function ModalSheet({
               {subtitle ? <Text style={styles.modalSub}>{subtitle}</Text> : null}
             </View>
             <Pressable onPress={onClose} style={styles.modalCloseBtn}>
-              <Ionicons name="close" size={20} color={colors.textSecondary} />
+              <Text style={styles.modalCloseText}>Close</Text>
             </Pressable>
           </View>
           <ScrollView
@@ -305,23 +287,18 @@ export function ModalSheet({
 }
 
 export function EmptyState({
-  icon,
+  icon: _icon,
   title,
   subtitle,
   action,
 }: {
-  icon?: keyof typeof Ionicons.glyphMap;
+  icon?: string;
   title: string;
   subtitle?: string;
   action?: React.ReactNode;
 }) {
   return (
     <View style={styles.emptyBox}>
-      {icon ? (
-        <View style={styles.emptyIconCircle}>
-          <Ionicons name={icon} size={32} color={colors.primaryMid} />
-        </View>
-      ) : null}
       <Text style={styles.emptyTitle}>{title}</Text>
       {subtitle ? <Text style={styles.emptySub}>{subtitle}</Text> : null}
       {action ? <View style={{ marginTop: 14 }}>{action}</View> : null}
@@ -348,7 +325,6 @@ export function ErrorBanner({
   if (!message) return null;
   return (
     <View style={styles.errorBanner}>
-      <Ionicons name="alert-circle" size={18} color={colors.danger} />
       <Text style={styles.errorBannerText}>{message}</Text>
       {onRetry ? <Button label="Retry" size="sm" variant="outline" onPress={onRetry} /> : null}
     </View>
@@ -565,13 +541,20 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   modalCloseBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: radii.pill,
     backgroundColor: colors.surfaceMuted,
+    borderWidth: 1,
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
     ...(Platform.OS === 'web' ? ({ cursor: 'pointer' } as any) : {}),
+  },
+  modalCloseText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: colors.textSecondary,
   },
   modalBody: {
     padding: 20,

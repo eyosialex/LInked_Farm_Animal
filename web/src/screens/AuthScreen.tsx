@@ -127,7 +127,7 @@ export function AuthScreen({
           <View style={styles.navActions}>
             {onBackToLanding ? (
               <Button
-                label="← Back to Home"
+                label="Back to Home"
                 variant="ghost"
                 size="sm"
                 onPress={onBackToLanding}

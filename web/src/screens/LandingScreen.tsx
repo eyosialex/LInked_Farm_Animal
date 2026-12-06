@@ -87,7 +87,7 @@ const ROLE_SHOWCASES: Record<AudienceKey, RoleShowcaseItem> = {
       { num: '02', text: 'Instant AI help plus local vet booking whenever needed' },
       { num: '03', text: 'Approve or hide animal history before any vet visits' },
     ],
-    cta: 'Start as Farmer →',
+    cta: 'Start as Farmer',
   },
   advisor: {
     key: 'advisor',
@@ -103,7 +103,7 @@ const ROLE_SHOWCASES: Record<AudienceKey, RoleShowcaseItem> = {
       { num: '02', text: 'Read farmer-approved animal status before you travel out' },
       { num: '03', text: 'Post helpful articles that notify matching local farmers' },
     ],
-    cta: 'Join as Vet / Advisor →',
+    cta: 'Join as Vet / Advisor',
   },
 };
 
@@ -518,7 +518,7 @@ export function LandingScreen({
               </View>
 
               <Pressable onPress={() => setExploreModalOpen(true)} style={styles.exploreLink}>
-                <Text style={styles.exploreLinkText}>Explore Marketplace, Vets & Jobs →</Text>
+                <Text style={styles.exploreLinkText}>Explore Marketplace, Vets & Jobs</Text>
               </Pressable>
             </View>
 
@@ -584,7 +584,7 @@ export function LandingScreen({
                 <Text style={styles.sectionHeading}>Built for everyday farm work</Text>
               </View>
               <Text style={styles.timerHint}>
-                Auto-switching • {activeFeature + 1} / {FEATURE_CARDS.length}
+                Auto-switching ({activeFeature + 1} / {FEATURE_CARDS.length})
               </Text>
             </View>
 
@@ -748,7 +748,6 @@ export function LandingScreen({
                   <Text style={styles.revealPrompt}>
                     Tap to switch to {selectedRole === 'farmer' ? 'Advisor Mode' : 'Farmer Mode'}
                   </Text>
-                  <Text style={styles.revealArrow}>→</Text>
                 </View>
               </Pressable>
 
@@ -874,7 +873,7 @@ export function LandingScreen({
                   onPress={() => setActiveStep((prev) => (prev + 1) % WORKFLOW_CARDS.length)}
                   style={styles.stepNextBtn}
                 >
-                  <Text style={styles.stepNextBtnText}>Next Step →</Text>
+                  <Text style={styles.stepNextBtnText}>Next Step</Text>
                 </Pressable>
               </View>
             </Animated.View>
@@ -1452,11 +1451,6 @@ const styles = StyleSheet.create({
   revealPrompt: {
     fontSize: 13,
     fontWeight: '700',
-    color: colors.primaryMid,
-  },
-  revealArrow: {
-    fontSize: 16,
-    fontWeight: '800',
     color: colors.primaryMid,
   },
   revealRightCard: {

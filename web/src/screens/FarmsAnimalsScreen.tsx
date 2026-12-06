@@ -7,7 +7,6 @@ import {
   Text,
   View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { api } from '../services/api';
@@ -357,11 +356,6 @@ export function FarmsAnimalsScreen({
             onPress={() => setSection('animals')}
             style={[styles.segBtn, section === 'animals' && styles.segBtnActive]}
           >
-            <Ionicons
-              name="paw-outline"
-              size={16}
-              color={section === 'animals' ? '#FFFFFF' : colors.textSecondary}
-            />
             <Text style={[styles.segText, section === 'animals' && styles.segTextActive]}>
               Animals ({animals.length})
             </Text>
@@ -370,11 +364,6 @@ export function FarmsAnimalsScreen({
             onPress={() => setSection('farms')}
             style={[styles.segBtn, section === 'farms' && styles.segBtnActive]}
           >
-            <Ionicons
-              name="business-outline"
-              size={16}
-              color={section === 'farms' ? '#FFFFFF' : colors.textSecondary}
-            />
             <Text style={[styles.segText, section === 'farms' && styles.segTextActive]}>
               Farms ({farms.length})
             </Text>
@@ -415,25 +404,20 @@ export function FarmsAnimalsScreen({
               return (
                 <Card key={farm.id} style={styles.farmCard}>
                   <View style={styles.cardTop}>
-                    <View style={styles.farmBadge}>
-                      <Ionicons name="leaf" size={20} color={colors.primaryMid} />
-                    </View>
                     <View style={{ flex: 1 }}>
                       <Text style={styles.cardTitle}>{farm.name}</Text>
                       <Text style={styles.cardSub}>
-                        {farm.farm_type || 'Mixed Livestock'} • {farm.location || 'Location unset'}
+                        {farm.farm_type || 'Mixed Livestock'}, {farm.location || 'Location unset'}
                       </Text>
                     </View>
                   </View>
 
                   <View style={styles.metaRow}>
                     <View style={styles.metaChip}>
-                      <Ionicons name="paw-outline" size={14} color={colors.primaryMid} />
                       <Text style={styles.metaText}>{count} animals</Text>
                     </View>
                     {farm.size_hectares ? (
                       <View style={styles.metaChip}>
-                        <Ionicons name="resize-outline" size={14} color={colors.primaryMid} />
                         <Text style={styles.metaText}>{farm.size_hectares} ha</Text>
                       </View>
                     ) : null}
@@ -515,16 +499,13 @@ export function FarmsAnimalsScreen({
                   style={styles.animalCard}
                 >
                   <View style={styles.cardTop}>
-                    <View style={styles.animalBadge}>
-                      <Ionicons name="paw" size={20} color={colors.primaryMid} />
-                    </View>
                     <View style={{ flex: 1 }}>
                       <Text style={styles.cardTitle}>
                         {animal.name || animal.tag_id || `${animal.species} #${animal.id}`}
                       </Text>
                       <Text style={styles.cardSub}>
                         {animal.species.toUpperCase()}
-                        {animal.breed ? ` • ${animal.breed}` : ''}
+                        {animal.breed ? `, ${animal.breed}` : ''}
                       </Text>
                     </View>
                     <StatusPill label={animal.status} />
