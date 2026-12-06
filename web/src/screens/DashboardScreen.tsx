@@ -177,6 +177,15 @@ export function DashboardScreen({
                 accentColor="#0284C7"
                 onPress={() => onNavigate('advisors')}
               />
+            ) : user?.role === 'admin' ? (
+              <StatCard
+                icon="shield-checkmark-outline"
+                label="Admin Console"
+                value="Manage"
+                hint="Users, advisors & AI guides"
+                accentColor="#059669"
+                onPress={() => onNavigate('admin')}
+              />
             ) : null}
 
             <StatCard

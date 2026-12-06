@@ -1,0 +1,16 @@
+**/node_modules
+**/.env
+**/.env*
+/.git
+/.agents
+/.claude
+/.windsurf
+/backend
+/mobile
+/prisma
+/prisma7.config.ts
+/web/.expo
+/web/dist
+/web/web-build
+/web/.vercel
+/.vercel

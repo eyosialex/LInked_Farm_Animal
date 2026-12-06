@@ -110,7 +110,10 @@ export function AppShell({
       {/* Desktop Fixed Sidebar */}
       {isDesktop ? (
         <View style={styles.sidebar}>
-          <View style={styles.brandBox}>
+          <Pressable
+            onPress={() => onNavigate(isAdvisor ? 'advisors' : 'dashboard')}
+            style={[styles.brandBox, Platform.OS === 'web' && ({ cursor: 'pointer' } as any)]}
+          >
             <View style={styles.logoCircle}>
               <Ionicons name="leaf" size={20} color="#FFFFFF" />
             </View>
@@ -118,7 +121,7 @@ export function AppShell({
               <Text style={styles.brandTitle}>Animal Farm</Text>
               <Text style={styles.brandSub}>Livestock & Care</Text>
             </View>
-          </View>
+          </Pressable>
 
           <ScrollView style={styles.navScroll} showsVerticalScrollIndicator={false}>
             <View style={{ gap: 4 }}>

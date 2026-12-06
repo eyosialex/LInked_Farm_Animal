@@ -30,7 +30,7 @@ import {
 const TOKEN_KEY = 'animal_farm_token';
 const API_URL_KEY = 'animal_farm_api_url';
 const DEFAULT_API_URL =
-  (typeof process !== 'undefined' && process.env?.EXPO_PUBLIC_API_URL) ||
+  (typeof process !== 'undefined' && process.env?.EXPO_PUBLIC_API_URL?.trim()) ||
   'http://localhost:5000/api';
 
 const memoryStorage: Record<string, string> = {};
@@ -166,7 +166,13 @@ export const tokenStore = {
 
 export const api = {
   health: () =>
-    request<{ status: string; message: string; timestamp: string }>('/health', { auth: false }),
+    request<{
+      status: string;
+      database_connected?: boolean;
+      database_error?: string;
+      message: string;
+      timestamp: string;
+    }>('/health', { auth: false }),
 
   auth: {
     login: (email: string, password: string) =>

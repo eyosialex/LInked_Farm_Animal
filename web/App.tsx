@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { SafeAreaView, StyleSheet, View } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Platform, SafeAreaView, StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { CartProvider } from './src/context/CartContext';
@@ -20,14 +20,111 @@ import { ProfileScreen } from './src/screens/ProfileScreen';
 import { AdminScreen } from './src/screens/AdminScreen';
 import { colors } from './src/theme/tokens';
 
+const ROUTE_PATHS: Record<NavRoute, string> = {
+  dashboard: '/',
+  farms: '/farms',
+  animals: '/animals',
+  ai: '/ai',
+  advisors: '/advisors',
+  marketplace: '/marketplace',
+  jobs: '/jobs',
+  learning: '/learning',
+  notifications: '/notifications',
+  profile: '/profile',
+  admin: '/admin',
+};
+
+const ROUTE_TITLES: Record<NavRoute, string> = {
+  dashboard: 'Home',
+  farms: 'My Farms',
+  animals: 'My Animals',
+  ai: 'AI Farm Assistant',
+  advisors: 'Vets & Advisors',
+  marketplace: 'Marketplace',
+  jobs: 'Farm Jobs',
+  learning: 'Learning',
+  notifications: 'Notifications',
+  profile: 'Account',
+  admin: 'Admin Console',
+};
+
+const PUBLIC_GUEST_ROUTES = new Set<NavRoute>([
+  'marketplace',
+  'advisors',
+  'jobs',
+  'learning',
+  'ai',
+]);
+
+function parsePathToRoute(pathname: string): { route: NavRoute; isAuthPath: boolean } {
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  if (clean === '/login' || clean === '/register') {
+    return { route: 'dashboard', isAuthPath: true };
+  }
+  const match = (Object.entries(ROUTE_PATHS) as [NavRoute, string][]).find(
+    ([, path]) => path === clean
+  );
+  return { route: match ? match[0] : 'dashboard', isAuthPath: false };
+}
+
+function getInitialWebState(): { route: NavRoute; guest: boolean } {
+  if (Platform.OS === 'web' && typeof window !== 'undefined') {
+    const parsed = parsePathToRoute(window.location.pathname);
+    return {
+      route: parsed.route,
+      guest: !parsed.isAuthPath && PUBLIC_GUEST_ROUTES.has(parsed.route),
+    };
+  }
+  return { route: 'dashboard', guest: false };
+}
+
 function RootNavigator() {
   const { user, loading } = useAuth();
+  const initial = getInitialWebState();
 
-  const [route, setRoute] = useState<NavRoute>('dashboard');
-  const [guestBrowsing, setGuestBrowsing] = useState(false);
+  const [route, setRoute] = useState<NavRoute>(initial.route);
+  const [guestBrowsing, setGuestBrowsing] = useState(initial.guest);
 
   const [pendingAiQuestion, setPendingAiQuestion] = useState<string | null>(null);
   const [pendingAiAnimalId, setPendingAiAnimalId] = useState<number | null>(null);
+
+  const navigate = useCallback((nextRoute: NavRoute, replace = false) => {
+    setRoute(nextRoute);
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      const targetPath = ROUTE_PATHS[nextRoute] || '/';
+      if (window.location.pathname !== targetPath) {
+        if (replace) {
+          window.history.replaceState(null, '', targetPath);
+        } else {
+          window.history.pushState(null, '', targetPath);
+        }
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    const onPopState = () => {
+      const parsed = parsePathToRoute(window.location.pathname);
+      setRoute(parsed.route);
+      if (parsed.isAuthPath) {
+        setGuestBrowsing(false);
+      } else if (PUBLIC_GUEST_ROUTES.has(parsed.route)) {
+        setGuestBrowsing(true);
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    if (!user && !guestBrowsing) {
+      document.title = 'Sign In — Animal Farm';
+    } else {
+      document.title = `${ROUTE_TITLES[route]} — Animal Farm`;
+    }
+  }, [user, guestBrowsing, route]);
 
   useEffect(() => {
     if (user?.role === 'advisor') {
@@ -38,14 +135,14 @@ function RootNavigator() {
         route !== 'notifications' &&
         route !== 'profile'
       ) {
-        setRoute('advisors');
+        navigate('advisors', true);
       }
     }
-  }, [user, route]);
+  }, [user, route, navigate]);
 
   const handleAskAiQuick = (question: string) => {
     setPendingAiQuestion(question);
-    setRoute('ai');
+    navigate('ai');
   };
 
   const handleAskAiAboutAnimal = (animal: Animal) => {
@@ -55,7 +152,7 @@ function RootNavigator() {
         animal.breed ? ` (${animal.breed})` : ''
       } named ${animal.name || animal.tag_id || `#${animal.id}`}.`
     );
-    setRoute('ai');
+    navigate('ai');
   };
 
   if (loading) {
@@ -71,7 +168,7 @@ function RootNavigator() {
       <AuthScreen
         onBrowsePublic={() => {
           setGuestBrowsing(true);
-          setRoute('marketplace');
+          navigate('marketplace');
         }}
       />
     );
@@ -79,12 +176,15 @@ function RootNavigator() {
 
   const requireAuth = () => {
     setGuestBrowsing(false);
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && window.location.pathname !== '/login') {
+      window.history.pushState(null, '', '/login');
+    }
   };
 
   return (
-    <AppShell route={route} onNavigate={setRoute} onOpenAuth={requireAuth}>
+    <AppShell route={route} onNavigate={navigate} onOpenAuth={requireAuth}>
       {route === 'dashboard' ? (
-        <DashboardScreen onNavigate={setRoute} onAskAiQuick={handleAskAiQuick} />
+        <DashboardScreen onNavigate={navigate} onAskAiQuick={handleAskAiQuick} />
       ) : route === 'farms' ? (
         <FarmsAnimalsScreen
           initialSection="farms"
@@ -100,7 +200,7 @@ function RootNavigator() {
           initialQuestion={pendingAiQuestion}
           initialAnimalId={pendingAiAnimalId}
           onClearInitial={() => setPendingAiQuestion(null)}
-          onGoToAdvisors={() => setRoute('advisors')}
+          onGoToAdvisors={() => navigate('advisors')}
           onRequireAuth={requireAuth}
         />
       ) : route === 'advisors' ? (

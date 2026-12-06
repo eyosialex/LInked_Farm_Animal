@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { api } from '../services/api';
-import { AdminStats, AuditLog, KnowledgeDoc, User } from '../types/api';
+import { AdminStats, Advisor, AuditLog, KnowledgeDoc, User } from '../types/api';
 import {
   Button,
   Card,
@@ -23,9 +23,10 @@ export function AdminScreen() {
   const { user } = useAuth();
   const { showToast } = useToast();
 
-  const [tab, setTab] = useState<'overview' | 'users' | 'knowledge' | 'logs'>('overview');
+  const [tab, setTab] = useState<'overview' | 'users' | 'advisors' | 'knowledge' | 'logs'>('overview');
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [users, setUsers] = useState<User[]>([]);
+  const [advisors, setAdvisors] = useState<Advisor[]>([]);
   const [docs, setDocs] = useState<KnowledgeDoc[]>([]);
   const [logs, setLogs] = useState<AuditLog[]>([]);
   const [loading, setLoading] = useState(true);
@@ -45,14 +46,16 @@ export function AdminScreen() {
     setLoading(true);
     setError(null);
     try {
-      const [sRes, uRes, kRes, lRes] = await Promise.all([
+      const [sRes, uRes, aRes, kRes, lRes] = await Promise.all([
         api.admin.stats(),
         api.admin.users(),
+        api.advisors.list(),
         api.admin.knowledge.list(),
         api.admin.auditLogs(),
       ]);
       setStats(sRes.stats);
       setUsers(uRes.users);
+      setAdvisors(aRes.advisors);
       setDocs(kRes.documents);
       setLogs(lRes.logs);
     } catch (e) {
@@ -83,6 +86,16 @@ export function AdminScreen() {
       load();
     } catch (e) {
       showToast(e instanceof Error ? e.message : 'Failed to update user', 'error');
+    }
+  };
+
+  const toggleAdvisorVerified = async (a: Advisor) => {
+    try {
+      await api.admin.verifyAdvisor(a.id, !a.is_verified);
+      showToast(a.is_verified ? 'Advisor verification removed' : 'Advisor verified', 'success');
+      load();
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : 'Failed to update advisor', 'error');
     }
   };
 
@@ -127,6 +140,7 @@ export function AdminScreen() {
           options={[
             { label: 'Overview', value: 'overview' },
             { label: `Users (${users.length})`, value: 'users' },
+            { label: `Advisors (${advisors.length})`, value: 'advisors' },
             { label: `AI Guides (${docs.length})`, value: 'knowledge' },
             { label: 'Activity', value: 'logs' },
           ]}
@@ -172,6 +186,33 @@ export function AdminScreen() {
             </Card>
           ))}
         </View>
+      ) : tab === 'advisors' ? (
+        advisors.length === 0 ? (
+          <EmptyState icon="medkit-outline" title="No advisors registered yet" />
+        ) : (
+          <View style={{ gap: 10 }}>
+            {advisors.map((a) => (
+              <Card key={a.id} style={styles.rowCard}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.title}>{a.full_name || `Advisor #${a.id}`}</Text>
+                  <Text style={styles.sub}>
+                    {a.specialization || 'General Veterinary'} • {a.location || 'Location unset'}
+                  </Text>
+                </View>
+                <StatusPill
+                  label={a.is_verified ? 'verified' : 'unverified'}
+                  status={a.is_verified ? 'verified' : 'pending'}
+                />
+                <Button
+                  label={a.is_verified ? 'Unverify' : 'Verify Advisor'}
+                  size="sm"
+                  variant={a.is_verified ? 'outline' : 'primary'}
+                  onPress={() => toggleAdvisorVerified(a)}
+                />
+              </Card>
+            ))}
+          </View>
+        )
       ) : tab === 'knowledge' ? (
         docs.length === 0 ? (
           <EmptyState icon="library-outline" title="No knowledge documents" />

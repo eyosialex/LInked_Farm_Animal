@@ -158,6 +158,7 @@ export function AuthScreen({ onBrowsePublic }: { onBrowsePublic: () => void }) {
               label="Full Name"
               icon="person-outline"
               placeholder="e.g. Abebe Kebede"
+              autoComplete="name"
               value={fullName}
               onChangeText={setFullName}
             />
@@ -169,6 +170,7 @@ export function AuthScreen({ onBrowsePublic }: { onBrowsePublic: () => void }) {
             placeholder="you@example.com"
             keyboardType="email-address"
             autoCapitalize="none"
+            autoComplete="email"
             value={email}
             onChangeText={setEmail}
           />
@@ -179,6 +181,7 @@ export function AuthScreen({ onBrowsePublic }: { onBrowsePublic: () => void }) {
               icon="call-outline"
               placeholder="+251 911 000 000"
               keyboardType="phone-pad"
+              autoComplete="tel"
               value={phone}
               onChangeText={setPhone}
             />
@@ -189,6 +192,7 @@ export function AuthScreen({ onBrowsePublic }: { onBrowsePublic: () => void }) {
             icon="lock-closed-outline"
             placeholder="At least 6 characters"
             secureTextEntry
+            autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
             value={password}
             onChangeText={setPassword}
             onSubmitEditing={handleSubmit}

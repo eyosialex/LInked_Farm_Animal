@@ -1,7 +1,17 @@
 require('dotenv').config();
 const { PrismaClient } = require('@prisma/client');
 
-const prisma = new PrismaClient();
+const globalForPrisma = globalThis;
+
+const prisma =
+  globalForPrisma.__animalFarmPrisma ||
+  new PrismaClient({
+    log: process.env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error'],
+  });
+
+if (!globalForPrisma.__animalFarmPrisma) {
+  globalForPrisma.__animalFarmPrisma = prisma;
+}
 
 const toDate = (v) => {
   if (!v) return null;
