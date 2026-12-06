@@ -11,7 +11,6 @@ import {
 } from 'react-native';
 
 const LOGO = require('../../assets/linkedfarm-logo.jpg');
-import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { AvatarCircle, Button, StatusPill } from './ui';
@@ -21,7 +20,6 @@ import { colors, radii } from '../theme/tokens';
 interface NavItem {
   id: NavRoute;
   label: string;
-  icon: keyof typeof Ionicons.glyphMap;
   badge?: number;
 }
 
@@ -59,43 +57,40 @@ export function AppShell({
 
   const navItems: NavItem[] = isAdvisor
     ? [
-        { id: 'advisors', label: 'My Visits', icon: 'medkit-outline' },
-        { id: 'jobs', label: 'Jobs', icon: 'briefcase-outline' },
-        { id: 'learning', label: 'Post Articles', icon: 'newspaper-outline' },
+        { id: 'advisors', label: 'My Visits' },
+        { id: 'jobs', label: 'Jobs' },
+        { id: 'learning', label: 'Post Articles' },
         {
           id: 'notifications',
           label: 'Alerts',
-          icon: 'notifications-outline',
           badge: unreadNotifications > 0 ? unreadNotifications : undefined,
         },
-        { id: 'profile', label: 'Account', icon: 'person-circle-outline' },
+        { id: 'profile', label: 'Account' },
       ]
     : [
-        { id: 'dashboard', label: 'Home', icon: 'grid-outline' },
+        { id: 'dashboard', label: 'Home' },
         ...(user?.role === 'farmer'
           ? [
-              { id: 'farms' as NavRoute, label: 'My Farms', icon: 'business-outline' as const },
-              { id: 'animals' as NavRoute, label: 'Animals', icon: 'paw-outline' as const },
+              { id: 'farms' as NavRoute, label: 'My Farms' },
+              { id: 'animals' as NavRoute, label: 'Animals' },
             ]
           : []),
-        { id: 'ai', label: 'AI Assistant', icon: 'sparkles-outline' },
-        { id: 'advisors', label: 'Vets & Advisors', icon: 'medkit-outline' },
+        { id: 'ai', label: 'AI Assistant' },
+        { id: 'advisors', label: 'Vets & Advisors' },
         {
           id: 'marketplace',
           label: 'Marketplace',
-          icon: 'storefront-outline',
           badge: cart.count > 0 ? cart.count : undefined,
         },
-        { id: 'jobs', label: 'Jobs', icon: 'briefcase-outline' },
-        { id: 'learning', label: 'Learning', icon: 'school-outline' },
+        { id: 'jobs', label: 'Jobs' },
+        { id: 'learning', label: 'Learning' },
         {
           id: 'notifications',
           label: 'Alerts',
-          icon: 'notifications-outline',
           badge: unreadNotifications > 0 ? unreadNotifications : undefined,
         },
         ...(user?.role === 'admin'
-          ? [{ id: 'admin' as NavRoute, label: 'Admin', icon: 'shield-checkmark-outline' as const }]
+          ? [{ id: 'admin' as NavRoute, label: 'Admin' }]
           : []),
       ];
 
@@ -143,10 +138,13 @@ export function AppShell({
                       ];
                     }}
                   >
-                    <Ionicons
-                      name={item.icon}
-                      size={18}
-                      color={active ? '#FFFFFF' : colors.sidebarMuted}
+                    <View
+                      style={{
+                        width: 6,
+                        height: 6,
+                        borderRadius: 3,
+                        backgroundColor: active ? '#86EFAC' : 'rgba(255,255,255,0.22)',
+                      }}
                     />
                     <Text style={[styles.navLabel, active && styles.navLabelActive]}>
                       {item.label}
@@ -172,7 +170,6 @@ export function AppShell({
                   </Text>
                   <Text style={styles.userRole}>{user.role.toUpperCase()}</Text>
                 </View>
-                <Ionicons name="chevron-forward" size={16} color={colors.sidebarMuted} />
               </Pressable>
             ) : (
               <Button label="Sign In / Join" size="sm" onPress={onOpenAuth} />
@@ -202,20 +199,20 @@ export function AppShell({
 
           <View style={styles.topActions}>
             {!isAdvisor ? (
-              <Pressable onPress={() => onNavigate('marketplace')} style={styles.iconBtn}>
-                <Ionicons name="cart-outline" size={20} color={colors.text} />
+              <Pressable onPress={() => onNavigate('marketplace')} style={styles.topTextBtn}>
+                <Text style={styles.topTextBtnLabel}>Cart</Text>
                 {cart.count > 0 ? (
-                  <View style={styles.topBadge}>
+                  <View style={styles.topBadgeInline}>
                     <Text style={styles.topBadgeText}>{cart.count}</Text>
                   </View>
                 ) : null}
               </Pressable>
             ) : null}
 
-            <Pressable onPress={() => onNavigate('notifications')} style={styles.iconBtn}>
-              <Ionicons name="notifications-outline" size={20} color={colors.text} />
+            <Pressable onPress={() => onNavigate('notifications')} style={styles.topTextBtn}>
+              <Text style={styles.topTextBtnLabel}>Alerts</Text>
               {unreadNotifications > 0 ? (
-                <View style={[styles.topBadge, { backgroundColor: colors.danger }]}>
+                <View style={[styles.topBadgeInline, { backgroundColor: colors.danger }]}>
                   <Text style={styles.topBadgeText}>{unreadNotifications}</Text>
                 </View>
               ) : null}
@@ -251,11 +248,6 @@ export function AppShell({
                   onPress={() => onNavigate(item.id)}
                   style={[styles.bottomItem, active && styles.bottomItemActive]}
                 >
-                  <Ionicons
-                    name={item.icon}
-                    size={18}
-                    color={active ? colors.primaryMid : colors.textMuted}
-                  />
                   <Text style={[styles.bottomLabel, active && styles.bottomLabelActive]}>
                     {item.label}
                   </Text>
@@ -423,29 +415,31 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
   },
-  iconBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 10,
+  topTextBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    height: 36,
+    paddingHorizontal: 12,
+    borderRadius: radii.pill,
     backgroundColor: colors.surfaceMuted,
     borderWidth: 1,
     borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
     ...(Platform.OS === 'web' ? ({ cursor: 'pointer' } as any) : {}),
   },
-  topBadge: {
-    position: 'absolute',
-    top: -4,
-    right: -4,
+  topTextBtnLabel: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: colors.text,
+  },
+  topBadgeInline: {
     minWidth: 18,
     height: 18,
     borderRadius: 9,
     backgroundColor: colors.primaryMid,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 4,
+    paddingHorizontal: 5,
   },
   topBadgeText: {
     color: '#FFFFFF',

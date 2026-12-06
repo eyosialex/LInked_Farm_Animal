@@ -182,10 +182,10 @@ export function AuthScreen({
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Matching Dark Forest Header Band */}
-        <View style={[styles.headerBand, { backgroundColor: activeRoleTheme.heroBg }]}>
+        {/* Matching White Header Band */}
+        <View style={styles.headerBand}>
           <View style={styles.headerBandInner}>
-            <Text style={styles.headerKicker}>
+            <Text style={[styles.headerKicker, { color: activeRoleTheme.accent }]}>
               {mode === 'login'
                 ? 'MEMBER SIGN IN'
                 : `JOIN AS ${activeRoleTheme.label.toUpperCase()}`}
@@ -401,6 +401,9 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
   },
   headerBand: {
+    backgroundColor: colors.surface,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
     paddingTop: 32,
     paddingBottom: 74,
     paddingHorizontal: 20,
@@ -412,13 +415,13 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   headerKicker: {
-    color: '#86EFAC',
+    color: colors.primary,
     fontSize: 11,
     fontWeight: '800',
     letterSpacing: 1,
   },
   headerTitle: {
-    color: '#FFFFFF',
+    color: colors.text,
     fontSize: 26,
     fontWeight: '800',
     lineHeight: 33,

@@ -190,8 +190,8 @@ export function DashboardScreen({
                 {user ? (
                   <StatusPill
                     label={user.role}
-                    customBg="rgba(134, 239, 172, 0.2)"
-                    customFg="#86EFAC"
+                    customBg={colors.primarySoft}
+                    customFg={colors.primary}
                   />
                 ) : null}
                 {unreadNotifications > 0 ? (
@@ -593,7 +593,9 @@ const styles = StyleSheet.create({
     paddingBottom: 32,
   },
   heroCard: {
-    backgroundColor: colors.sidebarBg,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
     borderRadius: radii.xl,
     padding: 24,
     gap: 16,
@@ -616,7 +618,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     backgroundColor: '#000000',
     borderWidth: 1,
-    borderColor: 'rgba(134, 239, 172, 0.35)',
+    borderColor: colors.primary,
     overflow: 'hidden',
     padding: 5,
     alignItems: 'center',
@@ -627,20 +629,20 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   heroBrandTitle: {
-    color: '#86EFAC',
+    color: colors.primary,
     fontSize: 12,
     fontWeight: '800',
     letterSpacing: 0.6,
     textTransform: 'uppercase',
   },
   heroTitle: {
-    color: '#FFFFFF',
+    color: colors.text,
     fontSize: 24,
     fontWeight: '800',
     marginTop: 2,
   },
   heroSub: {
-    color: '#BFD4C7',
+    color: colors.textSecondary,
     fontSize: 13,
     lineHeight: 19,
     marginTop: 2,
@@ -649,14 +651,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: 'rgba(245, 158, 11, 0.22)',
+    backgroundColor: colors.warningSoft,
     paddingHorizontal: 10,
     paddingVertical: 3,
     borderRadius: radii.pill,
     ...(Platform.OS === 'web' ? ({ cursor: 'pointer' } as any) : {}),
   },
   alertChipText: {
-    color: '#FEF3C7',
+    color: colors.warning,
     fontSize: 11,
     fontWeight: '700',
   },
@@ -664,7 +666,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surfaceMuted,
+    borderWidth: 1,
+    borderColor: colors.border,
     borderRadius: radii.md,
     paddingHorizontal: 14,
     paddingVertical: 6,
@@ -690,16 +694,16 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   topicChip: {
-    backgroundColor: 'rgba(255, 255, 255, 0.09)',
+    backgroundColor: colors.primaryTint,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.14)',
+    borderColor: '#CDE4D3',
     paddingHorizontal: 11,
     paddingVertical: 6,
     borderRadius: radii.pill,
     ...(Platform.OS === 'web' ? ({ cursor: 'pointer' } as any) : {}),
   },
   topicChipText: {
-    color: '#D5E5DA',
+    color: colors.primary,
     fontSize: 12,
     fontWeight: '600',
   },
