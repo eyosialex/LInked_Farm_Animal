@@ -16,38 +16,10 @@ import { colors, elevatedShadow, radii } from '../theme/tokens';
 const LOGO = require('../../assets/linkedfarm-logo.jpg');
 
 const ROLES = [
-  {
-    id: 'farmer',
-    label: 'Farmer',
-    desc: 'Manage farms & animals',
-    accent: '#15803D',
-    softBg: '#F0FDF4',
-    heroBg: '#0F2417',
-  },
-  {
-    id: 'advisor',
-    label: 'Vet / Advisor',
-    desc: 'Offer farm visits',
-    accent: '#0F766E',
-    softBg: '#F0FDFA',
-    heroBg: '#0F292E',
-  },
-  {
-    id: 'seller',
-    label: 'Seller',
-    desc: 'Sell feed & supplies',
-    accent: '#B45309',
-    softBg: '#FFFBEB',
-    heroBg: '#0F2417',
-  },
-  {
-    id: 'worker',
-    label: 'Farm Worker',
-    desc: 'Find farm work',
-    accent: '#6D28D9',
-    softBg: '#F5F3FF',
-    heroBg: '#0F2417',
-  },
+  { id: 'farmer', label: 'Farmer', desc: 'Manage farms & animals' },
+  { id: 'advisor', label: 'Vet / Advisor', desc: 'Offer farm visits' },
+  { id: 'seller', label: 'Seller', desc: 'Sell feed & supplies' },
+  { id: 'worker', label: 'Farm Worker', desc: 'Find farm work' },
 ];
 
 export function AuthScreen({
@@ -138,20 +110,14 @@ export function AuthScreen({
     }
   };
 
-  const activeRoleTheme =
-    mode === 'register'
-      ? ROLES.find((r) => r.id === role) || ROLES[0]
-      : ROLES[0];
+  const selectedRoleLabel = ROLES.find((r) => r.id === role)?.label || 'Farmer';
 
   return (
     <View style={styles.root}>
       {/* Consistent Top Bar matching LandingScreen */}
       <View style={styles.topNav}>
         <View style={styles.topNavInner}>
-          <Pressable
-            onPress={onBackToLanding}
-            style={styles.navBrand}
-          >
+          <Pressable onPress={onBackToLanding} style={styles.navBrand}>
             <View style={styles.navLogoBox}>
               <Image source={LOGO} style={styles.navLogoImg} resizeMode="contain" />
             </View>
@@ -182,13 +148,12 @@ export function AuthScreen({
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Matching White Header Band */}
-        <View style={styles.headerBand}>
-          <View style={styles.headerBandInner}>
-            <Text style={[styles.headerKicker, { color: activeRoleTheme.accent }]}>
+        <View style={styles.mainSection}>
+          <View style={styles.headerBlock}>
+            <Text style={styles.headerKicker}>
               {mode === 'login'
                 ? 'MEMBER SIGN IN'
-                : `JOIN AS ${activeRoleTheme.label.toUpperCase()}`}
+                : `JOIN AS ${selectedRoleLabel.toUpperCase()}`}
             </Text>
             <Text style={styles.headerTitle}>
               {mode === 'login'
@@ -196,12 +161,9 @@ export function AuthScreen({
                 : 'Create your LinkedFarm account'}
             </Text>
           </View>
-        </View>
 
-        {/* Centered Auth Card overlapping the Header Band */}
-        <View style={styles.cardWrap}>
           <View style={styles.card}>
-            <View style={[styles.cardAccentBar, { backgroundColor: activeRoleTheme.accent }]} />
+            <View style={styles.cardAccentBar} />
 
             <View style={styles.tabSwitch}>
               <Pressable
@@ -275,19 +237,18 @@ export function AuthScreen({
                       <Pressable
                         key={r.id}
                         onPress={() => setRole(r.id)}
-                        style={[
-                          styles.roleCard,
-                          selected && {
-                            borderColor: r.accent,
-                            backgroundColor: r.softBg,
-                          },
-                        ]}
+                        style={[styles.roleCard, selected && styles.roleCardSelected]}
                       >
-                        <View style={[styles.roleAccentDot, { backgroundColor: r.accent }]} />
+                        <View
+                          style={[
+                            styles.roleAccentDot,
+                            selected && styles.roleAccentDotSelected,
+                          ]}
+                        />
                         <Text
                           style={[
                             styles.roleTitle,
-                            selected && { color: r.accent },
+                            selected && styles.roleTitleSelected,
                           ]}
                         >
                           {r.label}
@@ -306,6 +267,18 @@ export function AuthScreen({
               loading={submitting}
               onPress={handleSubmit}
             />
+          </View>
+        </View>
+
+        {/* Consistent White Footer matching LandingScreen */}
+        <View style={styles.footerBand}>
+          <View style={styles.footerInner}>
+            <Text style={styles.footerText}>LinkedFarm — Smart Farm & Livestock Care</Text>
+            {onBackToLanding ? (
+              <Pressable onPress={onBackToLanding}>
+                <Text style={styles.footerLink}>Return to overview</Text>
+              </Pressable>
+            ) : null}
           </View>
         </View>
       </ScrollView>
@@ -398,20 +371,17 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
-    paddingBottom: 40,
+    justifyContent: 'space-between',
   },
-  headerBand: {
-    backgroundColor: colors.surface,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    paddingTop: 32,
-    paddingBottom: 74,
-    paddingHorizontal: 20,
-  },
-  headerBandInner: {
+  mainSection: {
     width: '100%',
     maxWidth: 480,
     alignSelf: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 36,
+    gap: 18,
+  },
+  headerBlock: {
     gap: 6,
   },
   headerKicker: {
@@ -426,13 +396,6 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     lineHeight: 33,
   },
-  cardWrap: {
-    width: '100%',
-    maxWidth: 480,
-    alignSelf: 'center',
-    paddingHorizontal: 16,
-    marginTop: -46,
-  },
   card: {
     borderRadius: radii.xl,
     backgroundColor: colors.surface,
@@ -446,6 +409,7 @@ const styles = StyleSheet.create({
     height: 4,
     width: 44,
     borderRadius: 2,
+    backgroundColor: colors.primaryMid,
     marginBottom: 16,
   },
   tabSwitch: {
@@ -497,20 +461,59 @@ const styles = StyleSheet.create({
     gap: 4,
     ...(Platform.OS === 'web' ? ({ cursor: 'pointer' } as any) : {}),
   },
+  roleCardSelected: {
+    borderColor: colors.primaryMid,
+    backgroundColor: colors.primaryTint,
+  },
   roleAccentDot: {
     width: 24,
     height: 3,
     borderRadius: 2,
+    backgroundColor: colors.borderStrong,
     marginBottom: 2,
+  },
+  roleAccentDotSelected: {
+    backgroundColor: colors.primaryMid,
   },
   roleTitle: {
     fontSize: 13,
     fontWeight: '800',
     color: colors.text,
   },
+  roleTitleSelected: {
+    color: colors.primary,
+  },
   roleDesc: {
     fontSize: 11,
     color: colors.textMuted,
+  },
+  footerBand: {
+    backgroundColor: colors.surface,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    paddingVertical: 20,
+    paddingHorizontal: 20,
+  },
+  footerInner: {
+    width: '100%',
+    maxWidth: 1120,
+    alignSelf: 'center',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  footerText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.textSecondary,
+  },
+  footerLink: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: colors.primaryMid,
+    ...(Platform.OS === 'web' ? ({ cursor: 'pointer' } as any) : {}),
   },
   gateModalBody: {
     gap: 16,

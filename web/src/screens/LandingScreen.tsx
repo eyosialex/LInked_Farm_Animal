@@ -34,37 +34,30 @@ interface RoleFlashcard {
 const FEATURE_CARDS: {
   title: string;
   purpose: string;
-  tint: string;
 }[] = [
   {
     title: 'Herd Tracking',
     purpose: 'Keep cattle, poultry, and goats organized in one simple list.',
-    tint: '#1B5E20',
   },
   {
     title: 'Ask AI Anytime',
     purpose: 'Get fast feeding and animal care tips day or night.',
-    tint: '#15803D',
   },
   {
     title: 'Book a Vet',
     purpose: 'Find trusted animal advisors nearby and schedule farm visits.',
-    tint: '#0F766E',
   },
   {
     title: 'Farm Shop',
     purpose: 'Order feed, vaccines, and farm tools straight from verified sellers.',
-    tint: '#B45309',
   },
   {
     title: 'Care Guides',
     purpose: 'Read short guides matched to the exact animals you raise.',
-    tint: '#1D4ED8',
   },
   {
     title: 'Farm Jobs',
     purpose: 'Hire helping hands or find livestock work near your farm.',
-    tint: '#6D28D9',
   },
 ];
 
@@ -74,8 +67,8 @@ const ROLE_CARDS: Record<AudienceKey, RoleFlashcard> = {
     label: 'FOR FARMERS',
     headline: 'Keep your herd healthy and save time every day.',
     purpose: 'Everything you need to track animals, get fast help, and buy farm supplies.',
-    bg: '#0F2417',
-    accent: '#4ADE80',
+    bg: colors.surface,
+    accent: colors.primary,
     cta: 'Start as Farmer',
     cards: [
       { title: 'One Herd List', line: 'Log feed, vaccines, and health notes per animal.' },
@@ -88,8 +81,8 @@ const ROLE_CARDS: Record<AudienceKey, RoleFlashcard> = {
     label: 'FOR VETS & ADVISORS',
     headline: 'Serve more farms with a clean visit workspace.',
     purpose: 'Focus only on farm bookings, animal notes, and helpful care guides.',
-    bg: '#0F292E',
-    accent: '#2DD4BF',
+    bg: colors.surface,
+    accent: colors.primaryMid,
     cta: 'Join as Vet / Advisor',
     cards: [
       { title: 'Visit Bookings', line: 'Accept farmer requests and track upcoming visits.' },
@@ -420,7 +413,7 @@ export function LandingScreen({
                     isWide ? { width: '31.8%' } : isMedium ? { width: '48.4%' } : { width: '100%' },
                   ]}
                 >
-                  <View style={[styles.flashAccentBar, { backgroundColor: card.tint }]} />
+                  <View style={styles.flashAccentBar} />
                   <Text style={styles.flashTitle}>{card.title}</Text>
                   <Text style={styles.flashPurpose}>{card.purpose}</Text>
                 </View>
@@ -551,11 +544,11 @@ export function LandingScreen({
 
             <Animated.View style={[styles.stepFlashSplit, isMedium && styles.stepFlashSplitRow, { opacity: stepFade }]}>
               <View style={styles.stepPaneFarmer}>
-                <Text style={[styles.stepPaneTag, { color: '#15803D' }]}>FARMER</Text>
+                <Text style={styles.stepPaneTag}>FARMER</Text>
                 <Text style={styles.stepPaneText}>{stepData.farmer}</Text>
               </View>
               <View style={styles.stepPaneAdvisor}>
-                <Text style={[styles.stepPaneTag, { color: '#0F766E' }]}>VET / ADVISOR</Text>
+                <Text style={styles.stepPaneTag}>VET / ADVISOR</Text>
                 <Text style={styles.stepPaneText}>{stepData.advisor}</Text>
               </View>
             </Animated.View>
@@ -677,7 +670,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: '#000000',
     borderWidth: 1,
-    borderColor: '#1B5E20',
+    borderColor: colors.primary,
     overflow: 'hidden',
     padding: 3,
   },
@@ -832,12 +825,12 @@ const styles = StyleSheet.create({
     ...(Platform.OS === 'web' ? ({ cursor: 'pointer' } as any) : {}),
   },
   miniFlashFarmer: {
-    backgroundColor: '#F0FDF4',
-    borderColor: '#BBF7D0',
+    backgroundColor: colors.primaryTint,
+    borderColor: colors.borderStrong,
   },
   miniFlashAdvisor: {
-    backgroundColor: '#F0FDFA',
-    borderColor: '#99F6E4',
+    backgroundColor: colors.primarySoft,
+    borderColor: colors.borderStrong,
   },
   miniFlashTitle: {
     color: colors.text,
@@ -874,7 +867,7 @@ const styles = StyleSheet.create({
     paddingVertical: 48,
   },
   sectionTint: {
-    backgroundColor: '#EDF4EF',
+    backgroundColor: colors.primaryTint,
     borderTopWidth: 1,
     borderBottomWidth: 1,
     borderColor: colors.border,
@@ -916,6 +909,7 @@ const styles = StyleSheet.create({
     width: 34,
     height: 4,
     borderRadius: 2,
+    backgroundColor: colors.primaryMid,
     marginBottom: 2,
   },
   flashTitle: {
@@ -943,12 +937,12 @@ const styles = StyleSheet.create({
     ...(Platform.OS === 'web' ? ({ cursor: 'pointer' } as any) : {}),
   },
   roleTabFarmer: {
-    backgroundColor: '#15803D',
-    borderColor: '#15803D',
+    backgroundColor: colors.primaryMid,
+    borderColor: colors.primaryMid,
   },
   roleTabAdvisor: {
-    backgroundColor: '#0F766E',
-    borderColor: '#0F766E',
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
   },
   roleTabText: {
     fontSize: 14,
@@ -959,6 +953,9 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
   roleCardStage: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
     borderRadius: radii.xl,
     padding: 26,
     gap: 20,
@@ -977,13 +974,13 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
   },
   roleHeadline: {
-    color: '#FFFFFF',
+    color: colors.text,
     fontSize: 23,
     fontWeight: '800',
     lineHeight: 30,
   },
   rolePurpose: {
-    color: '#C7DBD0',
+    color: colors.textSecondary,
     fontSize: 14,
   },
   roleMiniGrid: {
@@ -994,10 +991,10 @@ const styles = StyleSheet.create({
   },
   roleMiniCard: {
     flex: 1,
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: colors.primaryTint,
     borderRadius: radii.md,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.14)',
+    borderColor: colors.border,
     padding: 16,
     gap: 6,
   },
@@ -1006,7 +1003,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   roleMiniLine: {
-    color: '#E2EFE7',
+    color: colors.textSecondary,
     fontSize: 13,
     lineHeight: 19,
   },
@@ -1052,7 +1049,7 @@ const styles = StyleSheet.create({
   progressTrack: {
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#DCE6DF',
+    backgroundColor: colors.border,
     overflow: 'hidden',
     marginBottom: 16,
   },
@@ -1069,18 +1066,18 @@ const styles = StyleSheet.create({
   },
   stepPaneFarmer: {
     flex: 1,
-    backgroundColor: '#F0FDF4',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#BBF7D0',
+    borderColor: colors.border,
     borderRadius: radii.lg,
     padding: 18,
     gap: 6,
   },
   stepPaneAdvisor: {
     flex: 1,
-    backgroundColor: '#F0FDFA',
+    backgroundColor: colors.primaryTint,
     borderWidth: 1,
-    borderColor: '#99F6E4',
+    borderColor: colors.border,
     borderRadius: radii.lg,
     padding: 18,
     gap: 6,
@@ -1089,6 +1086,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '800',
     letterSpacing: 0.6,
+    color: colors.primary,
   },
   stepPaneText: {
     fontSize: 15,
