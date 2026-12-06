@@ -24,50 +24,6 @@ const ROLES = [
   { id: 'worker', label: 'Farm Worker', icon: 'hammer-outline' as const, desc: 'Find farm work' },
 ];
 
-const ROLE_HERO_HIGHLIGHTS: Record<
-  string,
-  { headline: string; desc: string; bullets: { icon: keyof typeof Ionicons.glyphMap; title: string; sub: string }[] }
-> = {
-  farmer: {
-    headline: 'Everything you need to care for your animals in one place.',
-    desc: 'Track farms, livestock health, feeding, and breeding. Connect with verified vets, shop supplies, and get guides tailored to your herd.',
-    bullets: [
-      { icon: 'sparkles-outline', title: 'AI Farm Assistant', sub: 'Instant advice for livestock health & feeding' },
-      { icon: 'medkit-outline', title: 'Vets & Advisors', sub: 'Book visits & share animal status securely' },
-      { icon: 'storefront-outline', title: 'Marketplace', sub: 'Feed, medicines, housing & equipment' },
-      { icon: 'newspaper-outline', title: 'Targeted Guides & Jobs', sub: 'Articles tailored to your herd & farm work' },
-    ],
-  },
-  advisor: {
-    headline: 'Serve more farms with a focused Vet & Advisor portal.',
-    desc: 'Receive farmer visit bookings, review approved animal histories before traveling, and publish livestock guides that reach matching farmers.',
-    bullets: [
-      { icon: 'calendar-outline', title: 'Visit Bookings', sub: 'Manage pending & confirmed farm consultations' },
-      { icon: 'shield-checkmark-outline', title: 'Approved Herd History', sub: 'Request & inspect animal records securely' },
-      { icon: 'megaphone-outline', title: 'Publish Care Articles', sub: 'Share guidance directly with matching farms' },
-      { icon: 'briefcase-outline', title: 'Specialist Jobs', sub: 'Discover paid agricultural & vet opportunities' },
-    ],
-  },
-  seller: {
-    headline: 'Reach farms looking for trusted feed, tools & medicines.',
-    desc: 'List agricultural inventory, track orders from local farmers, and manage your seller profile effortlessly.',
-    bullets: [
-      { icon: 'storefront-outline', title: 'Seller Catalog', sub: 'Publish feed, medicines, housing & tools' },
-      { icon: 'receipt-outline', title: 'Order Management', sub: 'Track incoming farm orders cleanly' },
-      { icon: 'checkmark-circle-outline', title: 'Direct Discovery', sub: 'Appear directly inside the LinkedFarm shop' },
-    ],
-  },
-  worker: {
-    headline: 'Connect with farms hiring skilled hands & specialists.',
-    desc: 'Browse local agricultural job postings, apply directly, and keep track of responses from farm owners.',
-    bullets: [
-      { icon: 'briefcase-outline', title: 'Open Farm Jobs', sub: 'Find livestock care & fieldwork opportunities' },
-      { icon: 'notifications-outline', title: 'Application Alerts', sub: 'Get notified as soon as employers respond' },
-      { icon: 'school-outline', title: 'Practical Guides', sub: 'Grow livestock handling & care skills' },
-    ],
-  },
-};
-
 export function AuthScreen({
   initialMode = 'login',
   initialRole = 'farmer',
@@ -84,7 +40,7 @@ export function AuthScreen({
   onClearExplorePrompt?: () => void;
 }) {
   const { width } = useWindowDimensions();
-  const isWide = width >= 920;
+  const isWide = width >= 640;
   const { login, register, error, clearError } = useAuth();
   const { showToast } = useToast();
 
@@ -158,67 +114,31 @@ export function AuthScreen({
     }
   };
 
-  const heroCopy =
-    mode === 'register'
-      ? ROLE_HERO_HIGHLIGHTS[role] || ROLE_HERO_HIGHLIGHTS.farmer
-      : ROLE_HERO_HIGHLIGHTS.farmer;
-
   return (
     <ScrollView
       style={styles.page}
       contentContainerStyle={[styles.scrollContent, isWide && styles.scrollWide]}
     >
-      {onBackToLanding ? (
-        <View style={styles.topBackRow}>
+      <View style={styles.container}>
+        {onBackToLanding ? (
           <Pressable onPress={onBackToLanding} style={styles.backToLandingBtn}>
             <Ionicons name="arrow-back" size={16} color={colors.primary} />
-            <Text style={styles.backToLandingText}>Back to LinkedFarm Overview</Text>
+            <Text style={styles.backToLandingText}>Back to Home</Text>
           </Pressable>
-        </View>
-      ) : null}
+        ) : null}
 
-      <View style={[styles.shell, isWide && styles.shellWide]}>
-        {/* Left Hero Panel */}
-        <View style={[styles.hero, isWide && styles.heroWide]}>
-          <View style={styles.brandShowcase}>
+        <View style={styles.card}>
+          {/* Compact Brand Header */}
+          <View style={styles.brandHeader}>
             <View style={styles.logoCard}>
               <Image source={LOGO} style={styles.logoImage} resizeMode="contain" />
             </View>
-            <View style={{ flex: 1 }}>
+            <View>
               <Text style={styles.brandName}>LinkedFarm</Text>
-              <Text style={styles.brandTag}>Connected Livestock & Farm Care</Text>
+              <Text style={styles.brandTag}>Smart Farm & Livestock Care</Text>
             </View>
           </View>
 
-          <View style={{ gap: 10 }}>
-            <Text style={styles.heroTitle}>{heroCopy.headline}</Text>
-            <Text style={styles.heroDesc}>{heroCopy.desc}</Text>
-          </View>
-
-          <View style={styles.featureGrid}>
-            {heroCopy.bullets.map((f) => (
-              <View key={f.title} style={styles.featureItem}>
-                <View style={styles.featureIcon}>
-                  <Ionicons name={f.icon} size={18} color="#86EFAC" />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.featureTitle}>{f.title}</Text>
-                  <Text style={styles.featureSub}>{f.sub}</Text>
-                </View>
-              </View>
-            ))}
-          </View>
-
-          <View style={styles.heroFooter}>
-            <Pressable onPress={() => setExploreModalOpen(true)} style={styles.publicBtn}>
-              <Text style={styles.publicBtnText}>Explore Marketplace, Vets & Jobs</Text>
-              <Ionicons name="arrow-forward" size={16} color="#FFFFFF" />
-            </Pressable>
-          </View>
-        </View>
-
-        {/* Right Auth Card */}
-        <View style={[styles.formPanel, isWide && styles.formPanelWide]}>
           <View style={styles.tabSwitch}>
             <Pressable
               onPress={() => switchMode('login')}
@@ -239,12 +159,12 @@ export function AuthScreen({
           </View>
 
           <Text style={styles.formHeading}>
-            {mode === 'login' ? 'Welcome back' : 'Join LinkedFarm'}
+            {mode === 'login' ? 'Welcome back' : 'Create your account'}
           </Text>
           <Text style={styles.formSub}>
             {mode === 'login'
-              ? 'Sign in to open your farm dashboard.'
-              : 'Choose your role to get started.'}
+              ? 'Sign in to continue to LinkedFarm.'
+              : 'Pick your role to get started.'}
           </Text>
 
           <ErrorBanner message={error} />
@@ -327,42 +247,25 @@ export function AuthScreen({
             size="lg"
             loading={submitting}
             onPress={handleSubmit}
-            icon={mode === 'login' ? 'log-in-outline' : 'person-add-outline'}
           />
-
-          <Pressable onPress={() => setExploreModalOpen(true)} style={styles.mobilePublicLink}>
-            <Text style={styles.mobilePublicText}>
-              Explore Marketplace, Vets, Jobs & Guides
-            </Text>
-          </Pressable>
         </View>
       </View>
 
       <ModalSheet
         visible={exploreModalOpen}
         title="Sign Up or Sign In to Explore"
-        subtitle="Registration is required to access LinkedFarm"
+        subtitle="Account required to browse inside LinkedFarm"
         onClose={closeExploreModal}
-        width={460}
+        width={440}
       >
         <View style={styles.gateModalBody}>
-          <View style={styles.gateNoticeCard}>
-            <View style={styles.gateIconBadge}>
-              <Ionicons name="lock-closed-outline" size={22} color={colors.primary} />
-            </View>
-            <View style={{ flex: 1, gap: 4 }}>
-              <Text style={styles.gateTitle}>Account required before exploring</Text>
-              <Text style={styles.gateDesc}>
-                Please sign up for a free LinkedFarm account or sign in to explore the Marketplace, Vets & Advisors, Farm Jobs, AI Assistant, and Learning Guides.
-              </Text>
-            </View>
-          </View>
-
+          <Text style={styles.gateDesc}>
+            Please create a free account or sign in to access the Marketplace, Vets, Jobs, AI Assistant, and Guides.
+          </Text>
           <View style={styles.gateActions}>
             <Button
               label="Create Account"
               size="lg"
-              icon="person-add-outline"
               onPress={() => handleChooseAuthFromModal('register')}
               style={{ flex: 1 }}
             />
@@ -370,7 +273,6 @@ export function AuthScreen({
               label="Sign In"
               variant="secondary"
               size="lg"
-              icon="log-in-outline"
               onPress={() => handleChooseAuthFromModal('login')}
               style={{ flex: 1 }}
             />
@@ -394,14 +296,14 @@ const styles = StyleSheet.create({
   scrollWide: {
     padding: 32,
   },
-  topBackRow: {
+  container: {
     width: '100%',
-    maxWidth: 1120,
+    maxWidth: 480,
     alignSelf: 'center',
-    marginBottom: 12,
-    flexDirection: 'row',
+    gap: 12,
   },
   backToLandingBtn: {
+    alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
@@ -418,45 +320,29 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: colors.primary,
   },
-  shell: {
-    width: '100%',
-    maxWidth: 1120,
-    alignSelf: 'center',
+  card: {
     borderRadius: radii.xl,
-    overflow: 'hidden',
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
+    padding: 28,
     ...elevatedShadow,
   },
-  shellWide: {
-    flexDirection: 'row',
-    minHeight: 620,
-  },
-  hero: {
-    backgroundColor: colors.sidebarBg,
-    padding: 28,
-    justifyContent: 'space-between',
-    gap: 20,
-  },
-  heroWide: {
-    flex: 1.12,
-    padding: 38,
-  },
-  brandShowcase: {
+  brandHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
+    gap: 12,
+    marginBottom: 20,
   },
   logoCard: {
-    width: 78,
-    height: 78,
-    borderRadius: 18,
+    width: 48,
+    height: 48,
+    borderRadius: 12,
     backgroundColor: '#000000',
     borderWidth: 1,
-    borderColor: 'rgba(134, 239, 172, 0.35)',
+    borderColor: '#1B5E20',
     overflow: 'hidden',
-    padding: 6,
+    padding: 4,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -465,86 +351,21 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   brandName: {
-    color: '#FFFFFF',
-    fontSize: 22,
+    fontSize: 19,
     fontWeight: '800',
-    letterSpacing: -0.3,
+    color: colors.text,
   },
   brandTag: {
-    color: '#86EFAC',
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  heroTitle: {
-    color: '#FFFFFF',
-    fontSize: 27,
-    fontWeight: '800',
-    lineHeight: 35,
-  },
-  heroDesc: {
-    color: '#C7DBD0',
-    fontSize: 14,
-    lineHeight: 22,
-  },
-  featureGrid: {
-    gap: 13,
-  },
-  featureItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  featureIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: 'rgba(67, 160, 71, 0.22)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  featureTitle: {
-    color: '#FFFFFF',
-    fontSize: 14,
-    fontWeight: '700',
-  },
-  featureSub: {
-    color: '#9BB9A7',
     fontSize: 12,
-  },
-  heroFooter: {
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.12)',
-  },
-  publicBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: colors.primaryMid,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: radii.md,
-    ...(Platform.OS === 'web' ? ({ cursor: 'pointer' } as any) : {}),
-  },
-  publicBtnText: {
-    color: '#FFFFFF',
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  formPanel: {
-    padding: 24,
-    justifyContent: 'center',
-  },
-  formPanelWide: {
-    flex: 1,
-    padding: 40,
+    fontWeight: '600',
+    color: colors.primary,
   },
   tabSwitch: {
     flexDirection: 'row',
     backgroundColor: colors.surfaceMuted,
     padding: 4,
     borderRadius: radii.md,
-    marginBottom: 22,
+    marginBottom: 20,
     borderWidth: 1,
     borderColor: colors.border,
   },
@@ -618,53 +439,16 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: colors.textMuted,
   },
-  mobilePublicLink: {
-    marginTop: 16,
-    alignItems: 'center',
-    ...(Platform.OS === 'web' ? ({ cursor: 'pointer' } as any) : {}),
-  },
-  mobilePublicText: {
-    fontSize: 12,
-    color: colors.primaryMid,
-    fontWeight: '600',
-    textAlign: 'center',
-  },
   gateModalBody: {
-    gap: 18,
-  },
-  gateNoticeCard: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 12,
-    backgroundColor: colors.primarySoft,
-    borderWidth: 1,
-    borderColor: '#C8E6C9',
-    borderRadius: radii.md,
-    padding: 14,
-  },
-  gateIconBadge: {
-    width: 40,
-    height: 40,
-    borderRadius: radii.md,
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: '#C8E6C9',
-  },
-  gateTitle: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: colors.text,
+    gap: 16,
   },
   gateDesc: {
-    fontSize: 13,
-    lineHeight: 19,
+    fontSize: 14,
+    lineHeight: 21,
     color: colors.textSecondary,
   },
   gateActions: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     gap: 10,
   },
 });
