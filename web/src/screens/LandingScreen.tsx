@@ -343,14 +343,14 @@ export function LandingScreen({
     return () => clearTimeout(timer);
   }, [selectedRole, rolePaused]);
 
-  // Auto-advance opposite 360-degree rotating 4-step Workflow cards
+  // Auto-advance opposite 180-degree rotating 4-step Workflow cards
   useEffect(() => {
     stepFade.setValue(0.4);
     stepScale.setValue(0.95);
     stepRot.setValue(0);
     Animated.parallel([
       Animated.timing(stepRot, {
-        toValue: 360,
+        toValue: 180,
         duration: 1400,
         easing: Easing.out(Easing.cubic),
         useNativeDriver: USE_NATIVE_DRIVER,
@@ -418,12 +418,12 @@ export function LandingScreen({
     outputRange: ['-6deg', '0deg', '6deg'],
   });
   const stepRotateLeftStr = stepRot.interpolate({
-    inputRange: [0, 360],
-    outputRange: ['0deg', '360deg'],
+    inputRange: [0, 180],
+    outputRange: ['0deg', '180deg'],
   });
   const stepRotateRightStr = stepRot.interpolate({
-    inputRange: [0, 360],
-    outputRange: ['0deg', '-360deg'],
+    inputRange: [0, 180],
+    outputRange: ['0deg', '-180deg'],
   });
 
   const roleData = ROLE_SHOWCASES[selectedRole];
@@ -788,22 +788,11 @@ export function LandingScreen({
           </View>
         </View>
 
-        {/* FOOTER CTA */}
         <View style={styles.footerBand}>
           <View style={[styles.container, isWide && styles.footerRow]}>
             <View style={{ flex: 1, gap: 4 }}>
               <Text style={styles.footerTitle}>Get started</Text>
               <Text style={styles.footerSub}>Join LinkedFarm today.</Text>
-            </View>
-            <View style={styles.footerBtns}>
-              <Button
-                label="Register"
-                size="lg"
-                onPress={() => onGoToAuth('register', 'farmer')}
-              />
-              <Pressable onPress={() => onGoToAuth('login')} style={styles.footerSignBtn}>
-                <Text style={styles.footerSignText}>Sign In</Text>
-              </Pressable>
             </View>
           </View>
         </View>
