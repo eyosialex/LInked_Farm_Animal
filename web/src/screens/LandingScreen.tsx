@@ -245,7 +245,6 @@ export function LandingScreen({
 
   // 4-Step Rotating Workflow Cards state
   const [activeStep, setActiveStep] = useState(0);
-  const stepFade = useRef(new Animated.Value(1)).current;
   const stepScale = useRef(new Animated.Value(1)).current;
   const stepRot = useRef(new Animated.Value(0)).current;
 
@@ -343,21 +342,14 @@ export function LandingScreen({
     return () => clearTimeout(timer);
   }, [selectedRole, rolePaused]);
 
-  // Auto-advance opposite 180-degree rotating 4-step Workflow cards
+  // Auto-advance opposite 180-degree rotating 4-step Workflow cards (flipping into 0deg so text stays forward-facing)
   useEffect(() => {
-    stepFade.setValue(0.4);
     stepScale.setValue(0.95);
     stepRot.setValue(0);
     Animated.parallel([
       Animated.timing(stepRot, {
         toValue: 180,
         duration: 1400,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: USE_NATIVE_DRIVER,
-      }),
-      Animated.timing(stepFade, {
-        toValue: 1,
-        duration: 600,
         easing: Easing.out(Easing.cubic),
         useNativeDriver: USE_NATIVE_DRIVER,
       }),
@@ -374,7 +366,7 @@ export function LandingScreen({
     }, WORKFLOW_INTERVAL_MS);
 
     return () => clearTimeout(timer);
-  }, [activeStep, stepFade, stepScale, stepRot]);
+  }, [activeStep, stepScale, stepRot]);
 
   const switchAudience = (next: AudienceKey) => {
     if (next === selectedRole) return;
@@ -419,11 +411,15 @@ export function LandingScreen({
   });
   const stepRotateLeftStr = stepRot.interpolate({
     inputRange: [0, 180],
-    outputRange: ['0deg', '180deg'],
+    outputRange: ['-180deg', '0deg'],
   });
   const stepRotateRightStr = stepRot.interpolate({
     inputRange: [0, 180],
-    outputRange: ['0deg', '-180deg'],
+    outputRange: ['180deg', '0deg'],
+  });
+  const stepFlipOpacity = stepRot.interpolate({
+    inputRange: [0, 89, 90, 180],
+    outputRange: [0, 0, 0.35, 1],
   });
 
   const roleData = ROLE_SHOWCASES[selectedRole];
@@ -726,13 +722,14 @@ export function LandingScreen({
               </View>
             </View>
 
-            {/* Opposite 360-degree Rotating Dual Step Cards */}
+            {/* Opposite 180-degree Rotating Dual Step Cards */}
             <View style={[styles.revealPair, isWide && styles.revealPairWide]}>
               <Animated.View
                 style={[
                   styles.stepCardLeft,
                   {
-                    opacity: stepFade,
+                    backfaceVisibility: 'hidden',
+                    opacity: stepFlipOpacity,
                     transform: [
                       { perspective: 1200 },
                       { scale: stepScale },
@@ -757,7 +754,8 @@ export function LandingScreen({
                 style={[
                   styles.revealRightCard,
                   {
-                    opacity: stepFade,
+                    backfaceVisibility: 'hidden',
+                    opacity: stepFlipOpacity,
                     transform: [
                       { perspective: 1200 },
                       { scale: stepScale },
